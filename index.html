@@ -1,0 +1,3495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UNSCROLL 2.0 by DEEP THINKERS — Unlock Your Knowledge, Not Your Scroll</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Firebase Compat SDKs (Activates real Google Authentication when config is added) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-deep: #04050e;
+      --bg-card: rgba(14, 17, 36, 0.72);
+      --bg-card-hover: rgba(20, 24, 52, 0.86);
+      --border-glass: rgba(167, 139, 250, 0.18);
+      --border-glow: rgba(34, 211, 238, 0.52);
+      --text-main: #f8fafc;
+      --text-muted: #94a3c8;
+      --c-purple: #a855f7;
+      --c-blue: #3b82f6;
+      --c-cyan: #22d3ee;
+      --c-lime: #a3e635;
+      --c-pink: #f43f5e;
+      --c-amber: #fbbf24;
+      --grad-main: linear-gradient(135deg, #a855f7 0%, #3b82f6 50%, #22d3ee 100%);
+      --grad-acid: linear-gradient(135deg, #22d3ee 0%, #a3e635 100%);
+      --grad-soft: linear-gradient(135deg, rgba(168,85,247,0.22), rgba(59,130,246,0.16), rgba(34,211,238,0.18));
+      --shadow-neon: 0 0 36px rgba(168, 85, 247, 0.25), 0 14px 40px rgba(0, 0, 0, 0.65);
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --sidebar-w: 268px;
+    }
+
+    body[data-theme="acid"] {
+      --c-purple: #22d3ee;
+      --c-blue: #10b981;
+      --c-cyan: #a3e635;
+      --grad-main: linear-gradient(135deg, #22d3ee 0%, #10b981 50%, #a3e635 100%);
+      --border-glow: rgba(163, 230, 53, 0.55);
+    }
+
+    body[data-theme="plasma"] {
+      --c-purple: #ec4899;
+      --c-blue: #8b5cf6;
+      --c-cyan: #38bdf8;
+      --grad-main: linear-gradient(135deg, #ec4899 0%, #8b5cf6 52%, #38bdf8 100%);
+      --border-glow: rgba(236, 72, 153, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, .display-font {
+      font-family: 'Syne', system-ui, sans-serif;
+      letter-spacing: -0.025em;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Sleek thin scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 200, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.5); }
+
+    /* =========================================================
+       AMBIENT CYBER BACKDROP + TOUCH RIPPLE LAYER
+       ========================================================= */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(168, 85, 247, 0.24), transparent 38%),
+        radial-gradient(circle at 88% 16%, rgba(34, 211, 238, 0.2), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(59, 130, 246, 0.22), transparent 44%),
+        #04050e;
+    }
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(rgba(167, 139, 250, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(167, 139, 250, 0.045) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(circle at center, black 30%, transparent 88%);
+      pointer-events: none;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.42;
+      animation: floatOrb 15s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 360px; height: 360px; background: var(--c-purple); top: -90px; left: -80px; }
+    .orb-2 { width: 390px; height: 390px; background: var(--c-cyan); bottom: -110px; right: -90px; animation-delay: -5s; }
+    .orb-3 { width: 250px; height: 250px; background: var(--c-blue); top: 45%; left: 52%; animation-delay: -9s; }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(45px, -35px) scale(1.14); }
+    }
+
+    /* Electric Touch Ripple & Spark Animations */
+    #touch-ripple-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+      overflow: hidden;
+    }
+    .touch-ring {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--c-cyan);
+      box-shadow: 0 0 18px var(--c-cyan), inset 0 0 12px var(--c-purple);
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0.95;
+      animation: rippleWave 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes rippleWave {
+      to {
+        transform: translate(-50%, -50%) scale(4.2);
+        opacity: 0;
+      }
+    }
+    .touch-spark {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--c-cyan);
+      box-shadow: 0 0 10px var(--c-cyan);
+      transform: translate(-50%, -50%);
+      animation: sparkFly 0.5s ease-out forwards;
+    }
+    @keyframes sparkFly {
+      to {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* =========================================================
+       GLASSMORPHISM & INTERACTIVE SPOTLIGHT CARDS
+       ========================================================= */
+    .glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+    }
+    .glass-card {
+      position: relative;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 1.3rem;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.25s ease;
+    }
+    .glass-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 211, 238, 0.13), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .glass-card:hover::after { opacity: 1; }
+    .glass-card:hover {
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow-neon);
+      transform: translateY(-2px);
+    }
+    .glass-card:active { transform: scale(0.99); }
+
+    /* Buttons & Inputs */
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.74rem 1.25rem;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.06);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      font-family: inherit;
+      user-select: none;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); background: rgba(255, 255, 255, 0.12); }
+    .btn:active:not(:disabled) { transform: scale(0.95); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--grad-main);
+      color: #fff;
+      box-shadow: 0 8px 26px rgba(168, 85, 247, 0.38);
+    }
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 10px 34px rgba(34, 211, 238, 0.5);
+      filter: brightness(1.08);
+    }
+    .btn-acid {
+      background: var(--grad-acid);
+      color: #041019;
+      font-weight: 700;
+      box-shadow: 0 6px 24px rgba(163, 230, 53, 0.3);
+    }
+    .btn-outline {
+      background: rgba(15, 23, 42, 0.5);
+      border-color: var(--border-glass);
+    }
+    .btn-outline:hover:not(:disabled) { border-color: var(--c-cyan); }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.48);
+      color: #fda4af;
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.28); }
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .btn-sm { padding: 0.48rem 0.88rem; font-size: 0.82rem; border-radius: 11px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.76rem 0.95rem;
+      border-radius: 13px;
+      border: 1px solid var(--border-glass);
+      background: rgba(6, 9, 24, 0.78);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--c-cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .pill-purple { background: rgba(168, 85, 247, 0.18); border-color: rgba(168, 85, 247, 0.48); color: #e9d5ff; }
+    .pill-cyan { background: rgba(34, 211, 238, 0.16); border-color: rgba(34, 211, 238, 0.48); color: #a5f3fc; }
+    .pill-lime { background: rgba(163, 230, 53, 0.16); border-color: rgba(163, 230, 53, 0.48); color: #d9f99d; }
+    .pill-amber { background: rgba(251, 191, 36, 0.16); border-color: rgba(251, 191, 36, 0.48); color: #fde68a; }
+    .pill-emerald { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #a7f3d0; }
+    .pill-rose { background: rgba(244, 63, 94, 0.18); border-color: rgba(244, 63, 94, 0.48); color: #fecdd3; }
+
+    .team-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.32rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(34, 211, 238, 0.2));
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #e0f2fe;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.18);
+    }
+
+    .hidden { display: none !important; }
+    .gradient-text {
+      background: var(--grad-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* =========================================================
+       1. UPGRADED CINEMATIC WARP LAUNCH SCREEN
+       ========================================================= */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle at 50% 35%, #16113a 0%, #04050e 78%);
+      overflow: hidden;
+    }
+    #warp-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.65;
+    }
+    .skip-intro-btn {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      z-index: 10;
+    }
+    .intro-stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 460px;
+      height: 450px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .intro-telemetry {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.85rem;
+      z-index: 5;
+      transition: opacity 0.5s ease;
+    }
+    .intro-status-bar {
+      padding: 0.4rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: all 0.45s ease;
+    }
+    .intro-status-bar.scrolling {
+      background: rgba(244, 63, 94, 0.22);
+      border: 1px solid rgba(244, 63, 94, 0.65);
+      color: #fda4af;
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.35);
+    }
+    .intro-status-bar.slowing {
+      background: rgba(251, 191, 36, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fde68a;
+    }
+    .intro-status-bar.learning {
+      background: rgba(34, 211, 238, 0.22);
+      border: 1px solid rgba(34, 211, 238, 0.7);
+      color: #67e8f9;
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.45);
+    }
+
+    .feed-viewport {
+      width: 315px;
+      height: 365px;
+      border-radius: 30px;
+      border: 1.5px solid rgba(167, 139, 250, 0.32);
+      background: rgba(7, 10, 26, 0.86);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.75), 0 0 45px rgba(168, 85, 247, 0.28);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
+    }
+    .feed-viewport::before, .feed-viewport::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; height: 55px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .feed-viewport::before { top: 0; background: linear-gradient(to bottom, #070a1a, transparent); }
+    .feed-viewport::after { bottom: 0; background: linear-gradient(to top, #070a1a, transparent); }
+
+    .feed-track {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      will-change: transform;
+    }
+    .intro-card {
+      border-radius: 18px;
+      padding: 14px;
+      min-height: 98px;
+      border: 1px solid rgba(244, 63, 94, 0.34);
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(20, 26, 52, 0.78));
+      transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .intro-card .card-tag { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #fda4af; margin-bottom: 4px; }
+    .intro-card .card-title { font-weight: 700; font-size: 0.94rem; margin-bottom: 4px; }
+    .intro-card .card-meta { font-size: 0.76rem; color: var(--text-muted); }
+
+    .intro-card.transformed {
+      border-color: rgba(34, 211, 238, 0.75);
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(34, 211, 238, 0.22));
+      box-shadow: 0 0 26px rgba(34, 211, 238, 0.34);
+      transform: perspective(600px) rotateX(0deg) scale(1.03);
+    }
+    .intro-card.transformed .card-tag { color: #a3e635; }
+
+    .shockwave-ring {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 3px solid var(--c-cyan);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .shockwave-ring.boom {
+      animation: shockwaveExpand 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shockwaveExpand {
+      0% { transform: scale(0.4); opacity: 1; box-shadow: 0 0 40px var(--c-cyan); }
+      100% { transform: scale(6.5); opacity: 0; }
+    }
+
+    .intro-reveal {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.84) translateY(22px);
+      pointer-events: none;
+      transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 1rem;
+    }
+    .intro-reveal.visible {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+    .logo-emblem {
+      width: 88px;
+      height: 88px;
+      border-radius: 26px;
+      background: var(--grad-main);
+      display: grid;
+      place-items: center;
+      font-size: 2.35rem;
+      box-shadow: 0 0 55px rgba(168, 85, 247, 0.65), 0 0 95px rgba(34, 211, 238, 0.4);
+      margin-bottom: 1rem;
+      animation: pulseGlow 2.6s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: translateY(0); box-shadow: 0 0 40px rgba(168, 85, 247, 0.55), 0 0 75px rgba(34, 211, 238, 0.32); }
+      50% { transform: translateY(-5px); box-shadow: 0 0 65px rgba(168, 85, 247, 0.85), 0 0 110px rgba(34, 211, 238, 0.6); }
+    }
+    .intro-title {
+      font-size: clamp(2.6rem, 8vw, 4rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+    }
+    .intro-tagline {
+      font-size: 1.08rem;
+      color: #cbd5e1;
+      margin-bottom: 1.5rem;
+      max-width: 380px;
+    }
+
+    /* =========================================================
+       2. SPECIALIZED GOOGLE AUTH PORTAL & ONBOARDING
+       ========================================================= */
+    .centered-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 500px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: var(--grad-main);
+    }
+    .portal-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      padding: 0.35rem;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-glass);
+      margin-bottom: 1.2rem;
+    }
+    .portal-tab {
+      padding: 0.65rem 0.5rem;
+      border-radius: 11px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .portal-tab.active {
+      background: var(--grad-main);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.4);
+    }
+    .google-btn-styled {
+      width: 100%;
+      padding: 0.88rem 1rem;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      font-weight: 700;
+      border-radius: 14px;
+      box-shadow: 0 8px 25px rgba(255, 255, 255, 0.14);
+    }
+    .google-btn-styled:hover:not(:disabled) {
+      background: #ffffff;
+      color: #020617;
+      box-shadow: 0 10px 30px rgba(34, 211, 238, 0.35);
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      margin: 1.1rem 0;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-glass);
+    }
+
+    .setup-card { width: 100%; max-width: 700px; padding: 2rem; }
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.5rem; }
+    .select-chip {
+      padding: 0.5rem 0.92rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+    .select-chip:hover { border-color: var(--c-cyan); }
+    .select-chip.active {
+      background: rgba(59, 130, 246, 0.25);
+      border-color: var(--c-cyan);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.28);
+    }
+    .select-chip.weak-active {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: var(--c-amber);
+      color: #fef3c7;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.28);
+    }
+
+    /* =========================================================
+       3. MAIN APP SHELL + LEFT PANE (NO HORIZONTAL SCROLLBAR)
+       ========================================================= */
+    #app-shell { display: flex; min-height: 100vh; width: 100%; overflow-x: hidden; }
+    .sidebar {
+      width: var(--sidebar-w);
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      padding: 1.25rem 0.9rem;
+      background: rgba(6, 8, 22, 0.92);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-right: 1px solid var(--border-glass);
+      display: flex;
+      flex-direction: column;
+      z-index: 45;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 4, 14, 0.65);
+      backdrop-filter: blur(4px);
+    }
+    .sidebar-backdrop.visible { display: block; }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      padding: 0.2rem 0.35rem 1.05rem;
+      border-bottom: 1px solid var(--border-glass);
+      margin-bottom: 0.85rem;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+    .brand-icon {
+      width: 42px; height: 42px;
+      border-radius: 13px;
+      background: var(--grad-main);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.5);
+      flex-shrink: 0;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      padding-right: 2px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      width: 100%;
+      min-width: 0;
+      flex-shrink: 0;
+      padding: 0.7rem 0.85rem;
+      border-radius: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 0.88rem;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, padding-left 0.18s ease;
+      font-family: inherit;
+    }
+    .nav-item span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      padding-left: 1.05rem;
+    }
+    .nav-item.active {
+      background: var(--grad-soft);
+      border-color: var(--border-glow);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.16);
+    }
+    .sidebar-footer {
+      border-top: 1px solid var(--border-glass);
+      padding-top: 0.85rem;
+      margin-top: 0.75rem;
+      flex-shrink: 0;
+    }
+    .user-mini { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.65rem; min-width: 0; }
+    .avatar-circle {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--grad-main);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .main-area {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 1.4rem 2rem 3.5rem;
+      width: calc(100% - var(--sidebar-w));
+      max-width: 1420px;
+      min-width: 0;
+    }
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: rgba(6, 8, 22, 0.92);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-glass);
+    }
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 35;
+      background: rgba(6, 8, 22, 0.95);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-glass);
+      padding: 0.45rem 0.35rem;
+      justify-content: space-around;
+    }
+    .mobile-bottom-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-family: inherit;
+      padding: 0.35rem 0.45rem;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .mobile-bottom-btn.active { color: var(--c-cyan); background: rgba(34, 211, 238, 0.14); }
+
+    /* Sentinel + Simulation Banner */
+    .sentinel-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      padding: 0.78rem 1.15rem;
+      border-radius: 16px;
+      margin-bottom: 1.35rem;
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.14), rgba(34, 211, 238, 0.14));
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      font-size: 0.84rem;
+    }
+    .sentinel-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--c-lime);
+      box-shadow: 0 0 12px var(--c-lime);
+      display: inline-block;
+      animation: blinkDot 1.6s infinite;
+    }
+    @keyframes blinkDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .view-section { animation: fadeIn 0.28s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.35rem;
+    }
+    .section-header h1 { font-size: clamp(1.55rem, 3.2vw, 2.15rem); }
+    .section-header p { color: var(--text-muted); font-size: 0.92rem; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.3rem; }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+    .stat-value { font-size: 1.9rem; font-weight: 800; margin: 0.2rem 0; font-family: 'Syne', sans-serif; }
+    .stat-sub { font-size: 0.78rem; color: #a5b4fc; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+
+    .app-card { display: flex; flex-direction: column; justify-content: space-between; gap: 0.9rem; }
+    .app-icon-box {
+      width: 54px; height: 54px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.7rem;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+    }
+    .app-unlocked-ring { border-color: rgba(16, 185, 129, 0.7) !important; box-shadow: 0 0 28px rgba(16, 185, 129, 0.24) !important; }
+
+    .progress-track { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: var(--grad-main); transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* AI Tutor Chat */
+    .ai-model-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-glass);
+      background: rgba(168, 85, 247, 0.08);
+    }
+    .chat-container { display: flex; flex-direction: column; height: 560px; max-height: 72vh; overflow: hidden; }
+    .chat-messages { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 1rem; display: flex; flex-direction: column; gap: 0.9rem; }
+    .chat-bubble {
+      max-width: 84%;
+      padding: 0.88rem 1.1rem;
+      border-radius: 18px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .chat-bubble.ai {
+      align-self: flex-start;
+      background: rgba(24, 32, 66, 0.86);
+      border: 1px solid rgba(34, 211, 238, 0.34);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: var(--grad-main);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-input-bar { display: flex; gap: 0.65rem; padding: 0.9rem; border-top: 1px solid var(--border-glass); }
+
+    /* Focus Timer SVG */
+    .timer-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem 1rem; }
+    .timer-ring-box { position: relative; width: 240px; height: 240px; display: grid; place-items: center; margin: 1rem 0 1.4rem; }
+    .timer-ring-box svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .timer-display { text-align: center; z-index: 2; }
+    .timer-display .time-text { font-size: 2.7rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
+    /* Charts & Ledger */
+    .bar-row { margin-bottom: 0.95rem; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.35rem; }
+    .weekly-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.65rem; height: 170px; padding-top: 1.2rem; }
+    .week-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.45rem; height: 100%; justify-content: flex-end; }
+    .week-bar { width: 100%; max-width: 38px; min-height: 8px; border-radius: 10px 10px 4px 4px; background: var(--grad-main); box-shadow: 0 0 18px rgba(34, 211, 238, 0.35); transition: height 0.5s ease; }
+
+    .badge-card { text-align: center; padding: 1.2rem 1rem; }
+    .badge-card.locked { opacity: 0.52; filter: grayscale(0.75); }
+    .badge-icon { width: 58px; height: 58px; margin: 0 auto 0.7rem; border-radius: 18px; display: grid; place-items: center; font-size: 1.75rem; background: var(--grad-soft); border: 1px solid var(--border-glow); }
+
+    .ledger-list { display: flex; flex-direction: column; gap: 0.58rem; max-height: 310px; overflow-y: auto; overflow-x: hidden; }
+    .ledger-item { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; padding: 0.75rem 0.9rem; border-radius: 13px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-glass); font-size: 0.85rem; overflow-wrap: anywhere; }
+
+    /* =========================================================
+       MODALS: LEARNING LOCK, SIMULATED REELS, SCROLL SENTINEL OVERLAY
+       ========================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 4, 14, 0.86);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      padding: 1.65rem;
+      position: relative;
+      background: rgba(11, 15, 34, 0.96);
+      border: 1px solid var(--border-glow);
+      border-radius: 26px;
+      box-shadow: 0 26px 75px rgba(0, 0, 0, 0.78), 0 0 55px rgba(168, 85, 247, 0.28);
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.92) translateY(14px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+    .shake { animation: shake 0.42s ease; }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.88rem 1rem;
+      margin-bottom: 0.6rem;
+      border-radius: 14px;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text-main);
+      font-size: 0.93rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--c-cyan); background: rgba(34, 211, 238, 0.12); transform: translateX(4px); }
+    .option-btn.correct { border-color: #10b981; background: rgba(16, 185, 129, 0.24); color: #d1fae5; }
+    .option-btn.wrong { border-color: var(--c-pink); background: rgba(244, 63, 94, 0.22); color: #ffe4e6; }
+    .opt-letter { width: 28px; height: 28px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); display: grid; place-items: center; font-weight: 700; font-size: 0.8rem; flex-shrink: 0; }
+
+    .explanation-box { margin-top: 1rem; padding: 1rem; border-radius: 15px; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.45); }
+    .success-burst { text-align: center; padding: 1.4rem 0.5rem; }
+    .success-circle { width: 88px; height: 88px; margin: 0 auto 1rem; border-radius: 50%; background: var(--grad-acid); color: #041019; display: grid; place-items: center; font-size: 2.5rem; font-weight: 800; box-shadow: 0 0 48px rgba(163, 230, 53, 0.55); animation: popIn 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Interactive Simulated Reels Feed inside Unlocked App */
+    .reels-phone {
+      height: 330px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-snap-type: y mandatory;
+      border-radius: 20px;
+      border: 1px solid var(--border-glass);
+      background: #060919;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+    .reel-slide {
+      height: 326px;
+      scroll-snap-align: start;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Full-screen Endless Scroll Intercept Overlay */
+    #scroll-sentinel-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: radial-gradient(circle at center, rgba(244, 63, 94, 0.25), rgba(4, 5, 14, 0.96) 72%);
+      backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .sentinel-alert-box {
+      max-width: 520px;
+      width: 100%;
+      padding: 2rem;
+      text-align: center;
+      border-radius: 28px;
+      background: rgba(12, 10, 28, 0.94);
+      border: 2px solid var(--c-pink);
+      box-shadow: 0 0 65px rgba(244, 63, 94, 0.45);
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 150; }
+    #toast-container { position: fixed; top: 1.2rem; right: 1.2rem; z-index: 160; display: flex; flex-direction: column; gap: 0.55rem; max-width: 350px; }
+    .toast { padding: 0.85rem 1.1rem; border-radius: 14px; background: rgba(11, 16, 38, 0.96); border: 1px solid var(--c-cyan); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); font-size: 0.86rem; animation: fadeIn 0.25s ease; }
+
+    @media (max-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; width: 100%; padding: 1rem 1rem 5.5rem; }
+      .mobile-topbar { display: flex; }
+      .mobile-bottom-nav { display: flex; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .auth-card, .setup-card { padding: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="ambient-grid"></div>
+  <div id="touch-ripple-layer"></div>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="toast-container"></div>
+
+  <!-- =========================================================
+       1. WARP LAUNCH INTRO SCREEN
+       ========================================================= -->
+  <section id="intro-screen">
+    <canvas id="warp-canvas"></canvas>
+    <button class="btn btn-outline btn-sm skip-intro-btn" id="skip-intro-btn">Skip Intro →</button>
+
+    <div class="intro-stage">
+      <div class="intro-telemetry" id="intro-telemetry">
+        <div class="intro-status-bar scrolling" id="intro-status">⚠ Doomscroll Velocity: 1,420 px/s</div>
+      </div>
+
+      <div class="feed-viewport" id="intro-viewport">
+        <div class="feed-track" id="intro-track"></div>
+      </div>
+
+      <div class="shockwave-ring" id="intro-shockwave"></div>
+
+      <div class="intro-reveal" id="intro-reveal">
+        <div class="logo-emblem">⚡</div>
+        <span class="team-badge" style="margin-bottom:0.75rem;">Team DEEP THINKERS</span>
+        <h1 class="intro-title gradient-text">UNSCROLL</h1>
+        <p class="intro-tagline">Unlock Your Knowledge, Not Your Scroll.</p>
+        <button class="btn btn-acid" id="take-back-time-btn" style="padding: 1rem 2.2rem; font-size: 1.02rem;">
+          Take Back Your Time ⚡
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. SPECIALIZED GOOGLE AUTH PORTAL SCREEN
+       ========================================================= -->
+  <section id="auth-screen" class="centered-screen hidden">
+    <div class="glass auth-card">
+      <div style="text-align:center; margin-bottom:1.25rem;">
+        <div class="brand-icon" style="margin:0 auto 0.7rem; width:56px; height:56px; font-size:1.55rem;">⚡</div>
+        <h1 class="gradient-text" style="font-size:2rem;">UNSCROLL</h1>
+        <div style="margin:0.35rem 0 0.45rem;">
+          <span class="team-badge">By Team DEEP THINKERS</span>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.88rem;">Specialized Google Authenticator Portal</p>
+      </div>
+
+      <!-- Specialized Portal Selector -->
+      <div class="portal-switcher" id="portal-switcher">
+        <button type="button" class="portal-tab active" data-portal="student">🎓 Student Focus Portal</button>
+        <button type="button" class="portal-tab" data-portal="mentor">🛡️ Mentor / Guardian Portal</button>
+      </div>
+
+      <div id="portal-desc-box" class="badge-pill pill-purple" style="width:100%; justify-content:center; padding:0.55rem 0.85rem; margin-bottom:0.85rem; border-radius:12px; text-align:center; white-space:normal;">
+        Student Portal: Adaptive Learning Locks, Live Scroll Sentinel, AI Tutor & Focus Bank.
+      </div>
+
+      <div id="firebase-status-banner" class="badge-pill pill-cyan" style="width:100%; justify-content:center; padding:0.52rem 0.8rem; margin-bottom:1rem; border-radius:12px;">
+        Checking Google Firebase Authenticator...
+      </div>
+
+      <button class="btn google-btn-styled" id="google-login-btn">
+        <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Sign in with Google (Firebase Auth)
+      </button>
+
+      <div class="divider">OR DEMO GOOGLE PORTAL LOGIN</div>
+
+      <div style="margin-bottom:0.75rem;">
+        <label style="display:block; font-size:0.8rem; color:var(--text-muted); margin-bottom:0.3rem;">Google Display Name (Demo Mode)</label>
+        <input type="text" id="demo-name-input" placeholder="e.g., Riya Verma" value="Alex Mercer" />
+      </div>
+
+      <div id="mentor-pin-wrapper" class="hidden" style="margin-bottom:0.8rem;">
+        <label style="display:block; font-size:0.8rem; color:#fde68a; margin-bottom:0.3rem;">Mentor Oversight PIN (Demo PIN: <span class="mono">2026</span>)</label>
+        <input type="password" id="mentor-pin-input" placeholder="Enter 2026" value="2026" />
+      </div>
+
+      <button class="btn btn-primary" id="demo-login-btn" style="width:100%; padding:0.9rem;">
+        🚀 Enter Portal via Demo Login (LocalStorage)
+      </button>
+
+      <p style="margin-top:1.1rem; font-size:0.76rem; color:var(--text-muted); text-align:center;">
+        Note: Real OS-level blocking & external app overlays are simulated in-browser because websites cannot hijack native device apps. Endless scroll detection runs live inside UNSCROLL and its Simulated Reels.
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. STUDENT PROFILE SETUP SCREEN
+       ========================================================= -->
+  <section id="setup-screen" class="centered-screen hidden">
+    <div class="glass setup-card">
+      <div style="margin-bottom:1.25rem;">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.55rem;">
+          <span class="badge-pill pill-lime">Quick Setup • Adaptive Learning Engine</span>
+          <span class="team-badge">DEEP THINKERS</span>
+        </div>
+        <h1 style="font-size:1.85rem;">Lock In Your Study Stack</h1>
+        <p style="color:var(--text-muted); font-size:0.9rem;">UNSCROLL prioritizes your weak subjects whenever the Endless Scroll Sentinel intercepts you.</p>
+      </div>
+
+      <form id="profile-setup-form">
+        <div class="grid-2" style="margin-bottom:1rem;">
+          <div>
+            <label style="display:block; font-size:0.82rem; color:var(--text-muted); margin-bottom:0.35rem;">Student Name</label>
+            <input type="text" id="setup-name" required placeholder="Your Name" />
+          </div>
+          <div>
+            <label style="display:block; font-size:0.82rem; color:var(--text-muted); margin-bottom:0.35rem;">Education Level</label>
+            <select id="setup-level" required>
+              <option value="High School">High School (Grades 9–12)</option>
+              <option value="Undergraduate">Undergraduate / Engineering / College</option>
+              <option value="Competitive Exams">Competitive Exams (JEE / NEET / SAT / GRE)</option>
+              <option value="Self-Learner">Graduate / Self-Learner</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom:1.1rem;">
+          <label style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:0.2rem;">Your Subjects (choose at least 2)</label>
+          <div class="chip-grid" id="setup-subjects-grid"></div>
+        </div>
+
+        <div style="margin-bottom:1.4rem;">
+          <label style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:0.2rem;">Weak Subjects (65% Priority Weight)</label>
+          <div class="chip-grid" id="setup-weak-grid"></div>
+        </div>
+
+        <button type="submit" class="btn btn-acid" style="width:100%; padding:0.95rem;">
+          Launch UNSCROLL Portal ⚡
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. MAIN APPLICATION SHELL
+       ========================================================= -->
+  <div id="app-shell" class="hidden">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <div class="brand-icon">⚡</div>
+        <div style="min-width:0;">
+          <div class="display-font" style="font-weight:800; font-size:1.16rem; line-height:1.1;">UNSCROLL</div>
+          <div style="font-size:0.66rem; color:var(--c-lime); font-weight:700; letter-spacing:0.08em; text-transform:uppercase; margin-top:2px;">Team DEEP THINKERS</div>
+          <div style="font-size:0.7rem; color:var(--c-cyan); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="portal-badge-sidebar">Student Focus Portal</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="desktop-nav">
+        <button class="nav-item active" data-view="dashboard"><span>📊</span><span>Dashboard</span></button>
+        <button class="nav-item" data-view="apps"><span>🔒</span><span>Distracting Apps & Reels</span></button>
+        <button class="nav-item" data-view="tutor"><span>🤖</span><span>AI Tutor (Gemini + Local)</span></button>
+        <button class="nav-item" data-view="bank"><span>⏳</span><span>Scroll Time Bank</span></button>
+        <button class="nav-item" data-view="analytics"><span>📈</span><span>Subject Charts</span></button>
+        <button class="nav-item" data-view="focus"><span>⏱️</span><span>Focus Timer</span></button>
+        <button class="nav-item" data-view="rewards"><span>🏆</span><span>Rewards & Themes</span></button>
+        <button class="nav-item" data-view="mentor"><span>🛡️</span><span>Mentor Oversight</span></button>
+        <button class="nav-item" data-view="settings"><span>⚙️</span><span>Settings & Emergency</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-mini">
+          <div class="avatar-circle" id="sidebar-avatar">A</div>
+          <div style="min-width:0;">
+            <div id="sidebar-name" style="font-weight:600; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Student</div>
+            <div id="sidebar-level" style="font-size:0.73rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Google Demo</div>
+          </div>
+        </div>
+        <button class="btn btn-danger btn-sm" id="logout-btn" style="width:100%;">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <div style="flex:1; display:flex; flex-direction:column; min-width:0;">
+      <header class="mobile-topbar">
+        <button class="btn btn-outline btn-sm" id="mobile-menu-btn">☰ Menu</button>
+        <div style="text-align:center;">
+          <div class="display-font gradient-text" style="font-weight:800; font-size:1.12rem; line-height:1;">UNSCROLL</div>
+          <div style="font-size:0.62rem; color:var(--c-lime); letter-spacing:0.08em; font-weight:700;">DEEP THINKERS</div>
+        </div>
+        <button class="btn btn-danger btn-sm" id="mobile-logout-btn">Logout</button>
+      </header>
+
+      <main class="main-area">
+        <!-- Live Endless Scroll Sentinel HUD + Honest Browser Notice -->
+        <div class="sentinel-hud">
+          <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+            <span class="sentinel-dot" id="sentinel-dot"></span>
+            <span><strong>Scroll Sentinel Live:</strong> Auto-overlays on endless scrolling inside UNSCROLL & Simulated Reels. <span style="color:var(--text-muted);">(OS-wide external app blocking is simulated in-browser.)</span></span>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <span class="badge-pill pill-cyan mono" id="top-bank-pill">⏳ 10m Bank</span>
+            <button class="btn btn-outline btn-sm" id="toggle-sentinel-btn">👁️ Page Sentinel: ON</button>
+            <button class="btn btn-danger btn-sm" id="test-sentinel-overlay-btn">⚡ Test Scroll Overlay</button>
+          </div>
+        </div>
+
+        <!-- VIEW: DASHBOARD -->
+        <section class="view-section" id="view-dashboard">
+          <div class="section-header">
+            <div>
+              <h1 id="dash-greeting">Yo, welcome back ⚡</h1>
+              <p>Swap mindless doomscrolling for micro-wins that actually level up your brain. <span style="color:var(--c-cyan); font-weight:600;">— Team DEEP THINKERS</span></p>
+            </div>
+            <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+              <button class="btn btn-acid" data-jump="apps">🔒 Open Distracting Apps</button>
+              <button class="btn btn-primary" data-jump="tutor">🤖 Ask AI Tutor</button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="glass-card">
+              <div class="stat-label">🔥 Study Streak</div>
+              <div class="stat-value gradient-text" id="stat-streak">1 day</div>
+              <div class="stat-sub">Daily discipline chain</div>
+            </div>
+            <div class="glass-card">
+              <div class="stat-label">⚡ Knowledge XP</div>
+              <div class="stat-value" id="stat-points">60 XP</div>
+              <div class="stat-sub" id="stat-rank">Rank: Scroll Apprentice</div>
+            </div>
+            <div class="glass-card">
+              <div class="stat-label">🎯 Accuracy</div>
+              <div class="stat-value" id="stat-progress">0%</div>
+              <div class="stat-sub" id="stat-answered-sub">0 / 0 solved</div>
+            </div>
+            <div class="glass-card">
+              <div class="stat-label">⏳ Est. Time Reclaimed</div>
+              <div class="stat-value" style="color:var(--c-lime);" id="stat-saved">0 min</div>
+              <div class="stat-sub" id="stat-emergency-sub">Emergency left today: 2/2</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:1.15rem;">
+            <div class="glass-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+                <h3>🎯 Daily Anti-Scroll Target</h3>
+                <span class="badge-pill pill-purple mono" id="daily-goal-badge">0 / 5 Locks</span>
+              </div>
+              <div class="progress-track" style="margin-bottom:0.65rem;">
+                <div class="progress-fill" id="daily-goal-fill" style="width:0%;"></div>
+              </div>
+              <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:1rem;">
+                Crush 5 Smart Learning Locks or Focus Blocks today for a <strong>+100 XP</strong> discipline drop.
+              </p>
+              <div style="display:flex; flex-wrap:wrap; gap:0.45rem;" id="dash-weak-tags"></div>
+            </div>
+
+            <div class="glass-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+                <h3>📱 Quick App Intercept</h3>
+                <button class="btn btn-outline btn-sm" data-jump="apps">All Apps →</button>
+              </div>
+              <div id="dash-quick-apps" style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.65rem;"></div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h3 style="margin-bottom:0.8rem;">⚡ Live Focus & Sentinel Feed</h3>
+            <div class="ledger-list" id="dash-activity-list"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: DISTRACTING APPS & SIMULATED REELS -->
+        <section class="view-section hidden" id="view-apps">
+          <div class="section-header">
+            <div>
+              <h1>🔒 Simulated Distracting Apps & Reels</h1>
+              <p>Open any app → beat the Learning Lock → scroll its live Simulated Reels. If you scroll endlessly, the <strong>Sentinel Overlay</strong> automatically hijacks the feed!</p>
+            </div>
+            <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+              <select id="lock-difficulty-select" style="width:auto; padding:0.55rem 0.9rem;">
+                <option value="adaptive">Difficulty: Auto-Adaptive</option>
+                <option value="easy">Difficulty: Easy</option>
+                <option value="medium">Difficulty: Medium</option>
+                <option value="hard">Difficulty: Hard</option>
+              </select>
+              <button class="btn btn-danger btn-sm" id="open-emergency-from-apps">🚨 Emergency Unlock</button>
+            </div>
+          </div>
+
+          <div class="grid-3" id="apps-grid"></div>
+        </section>
+
+        <!-- VIEW: UPGRADED AI TUTOR (GEMINI 2.5 FLASH + INSTANT LOCAL ENGINE) -->
+        <section class="view-section hidden" id="view-tutor">
+          <div class="section-header">
+            <div>
+              <h1>🤖 UNSCROLL AI Tutor</h1>
+              <p>Instant answers powered by <strong>Gemini 2.5 Flash API</strong> (optional free key) with an ultra-fast built-in <strong>Instant Local Solver</strong> fallback.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="clear-chat-btn">🗑️ Clear Chat</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.9rem;" id="tutor-quick-prompts">
+            <button class="btn btn-outline btn-sm" data-prompt="Explain my last mistake simply">Explain my last mistake</button>
+            <button class="btn btn-outline btn-sm" data-prompt="Build a 15-min study sprint for my weak subjects">Weak-subject study sprint</button>
+            <button class="btn btn-outline btn-sm" data-prompt="Give me an instant practice question">Instant quiz me</button>
+            <button class="btn btn-outline btn-sm" data-prompt="Calculate (24 * 15) + 360 / 6">Solve math expression</button>
+            <button class="btn btn-outline btn-sm" data-prompt="Explain Big-O notation with Gen-Z analogy">Big-O (Gen-Z style)</button>
+            <button class="btn btn-outline btn-sm" data-prompt="Explain Ohm's Law and parallel resistors simply">Ohm's Law & Resistors</button>
+          </div>
+
+          <div class="glass chat-container">
+            <!-- AI Engine Config Bar -->
+            <div class="ai-model-bar">
+              <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <span class="badge-pill pill-lime" id="ai-engine-status-pill">⚡ Instant Local Engine Active</span>
+                <span style="font-size:0.78rem; color:var(--text-muted);">Paste a free Google Gemini API key to activate live Gemini 2.5 Flash</span>
+              </div>
+              <div style="display:flex; gap:0.45rem; align-items:center; flex:1; max-width:360px;">
+                <input type="password" id="gemini-key-input" placeholder="Gemini API Key (AIza...)" style="padding:0.45rem 0.75rem; font-size:0.8rem;" />
+                <button class="btn btn-primary btn-sm" id="save-gemini-key-btn" style="white-space:nowrap;">Connect AI</button>
+              </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages"></div>
+
+            <form class="chat-input-bar" id="chat-form">
+              <input type="text" id="chat-input" placeholder="Ask anything: formulas, coding, math equations, or 'explain my last mistake'..." autocomplete="off" />
+              <button type="submit" class="btn btn-acid">Ask ⚡</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- VIEW: SCROLL TIME BANK -->
+        <section class="view-section hidden" id="view-bank">
+          <div class="section-header">
+            <div>
+              <h1>⏳ Scroll Time Bank</h1>
+              <p>Earn guilt-free scroll minutes by beating locks and deep focus blocks—or trade them for XP.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+            <div class="glass-card">
+              <div class="stat-label">Available Balance</div>
+              <div class="stat-value gradient-text mono" id="bank-balance">10 min</div>
+              <div class="stat-sub">Mindful scroll currency</div>
+            </div>
+            <div class="glass-card">
+              <div class="stat-label">Total Earned</div>
+              <div class="stat-value mono" style="color:#6ee7b7;" id="bank-earned">10 min</div>
+              <div class="stat-sub">From locks & focus</div>
+            </div>
+            <div class="glass-card">
+              <div class="stat-label">Total Spent</div>
+              <div class="stat-value mono" style="color:#fda4af;" id="bank-spent">0 min</div>
+              <div class="stat-sub">Controlled simulated unlocks</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="glass-card">
+              <h3 style="margin-bottom:0.75rem;">💳 Spend or Flip Banked Time</h3>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">
+                Withdraw minutes for timed simulated app access or trade unused minutes for instant XP.
+              </p>
+              <div style="margin-bottom:0.85rem;">
+                <label style="display:block; font-size:0.8rem; color:var(--text-muted); margin-bottom:0.3rem;">Select App</label>
+                <select id="bank-app-select"></select>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+                <button class="btn btn-primary btn-sm" id="withdraw-5-btn">Unlock 5 min (-5m)</button>
+                <button class="btn btn-outline btn-sm" id="withdraw-10-btn">Unlock 10 min (-10m)</button>
+                <button class="btn btn-acid btn-sm" id="convert-xp-btn">Flip 5m → +75 XP</button>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <h3 style="margin-bottom:0.75rem;">📜 Bank Ledger</h3>
+              <div class="ledger-list" id="bank-ledger-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ANALYTICS -->
+        <section class="view-section hidden" id="view-analytics">
+          <div class="section-header">
+            <div>
+              <h1>📈 Subject Performance Charts</h1>
+              <p>Spot weak-subject gains, track 7-day mastery streaks, and check difficulty accuracy.</p>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:1.15rem;">
+            <div class="glass-card">
+              <h3 style="margin-bottom:1rem;">Subject Mastery</h3>
+              <div id="subject-bars-container"></div>
+            </div>
+            <div class="glass-card">
+              <h3 style="margin-bottom:1rem;">7-Day Questions Crushed</h3>
+              <div class="weekly-bars" id="weekly-chart"></div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h3 style="margin-bottom:1rem;">Difficulty Breakdown</h3>
+            <div class="grid-3" id="difficulty-breakdown"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: FOCUS TIMER -->
+        <section class="view-section hidden" id="view-focus">
+          <div class="section-header">
+            <div>
+              <h1>⏱️ Deep Focus Timer</h1>
+              <p>Lock out distractions and stack Knowledge XP + Scroll Bank minutes.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="glass-card timer-wrapper">
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap; justify-content:center;">
+                <button class="btn btn-outline btn-sm timer-preset" data-mins="25">Pomodoro (25m)</button>
+                <button class="btn btn-outline btn-sm timer-preset" data-mins="50">Deep Work (50m)</button>
+                <button class="btn btn-outline btn-sm timer-preset" data-mins="15">Sprint (15m)</button>
+                <button class="btn btn-acid btn-sm timer-preset" data-mins="0.17">⚡ 10s Demo</button>
+              </div>
+
+              <div class="timer-ring-box">
+                <svg width="240" height="240" viewBox="0 0 240 240">
+                  <defs>
+                    <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#a855f7" />
+                      <stop offset="50%" stop-color="#3b82f6" />
+                      <stop offset="100%" stop-color="#a3e635" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="120" cy="120" r="106" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="12" />
+                  <circle id="timer-progress-ring" cx="120" cy="120" r="106" fill="none" stroke="url(#timerGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="666" stroke-dashoffset="0" />
+                </svg>
+                <div class="timer-display">
+                  <div class="time-text" id="timer-readout">25:00</div>
+                  <div style="font-size:0.78rem; color:var(--text-muted);" id="timer-status-text">Ready to lock in</div>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:0.65rem; flex-wrap:wrap; justify-content:center;">
+                <button class="btn btn-acid" id="timer-start-btn">▶ Start Focus</button>
+                <button class="btn btn-outline" id="timer-pause-btn">⏸ Pause</button>
+                <button class="btn btn-outline" id="timer-reset-btn">↺ Reset</button>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <h3 style="margin-bottom:0.85rem;">🎯 Session Setup</h3>
+              <div style="margin-bottom:1rem;">
+                <label style="display:block; font-size:0.82rem; color:var(--text-muted); margin-bottom:0.35rem;">Subject</label>
+                <select id="focus-subject-select"></select>
+              </div>
+              <div style="margin-bottom:1rem;">
+                <label style="display:block; font-size:0.82rem; color:var(--text-muted); margin-bottom:0.35rem;">Goal Note</label>
+                <input type="text" id="focus-goal-input" placeholder="e.g., Master 5 calculus derivatives" />
+              </div>
+              <div class="badge-pill pill-lime" style="display:flex; padding:0.7rem 0.9rem; border-radius:12px; margin-bottom:1rem;">
+                🎁 Reward: +80 XP • +10m Scroll Bank • +25m Time Saved
+              </div>
+              <h4 style="margin-bottom:0.55rem;">Completed Blocks (<span id="focus-count">0</span>)</h4>
+              <div class="ledger-list" id="focus-history-list" style="max-height:170px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: REWARDS & THEMES -->
+        <section class="view-section hidden" id="view-rewards">
+          <div class="section-header">
+            <div>
+              <h1>🏆 Rewards, Badges & Neon Themes</h1>
+              <p>Spend Knowledge XP on futuristic skins and flex your focus achievements.</p>
+            </div>
+            <span class="badge-pill pill-lime mono" id="rewards-xp-pill">⚡ 0 XP</span>
+          </div>
+
+          <div class="glass-card" style="margin-bottom:1.2rem;">
+            <h3 style="margin-bottom:0.8rem;">🎨 Gen-Z Cyber Skins</h3>
+            <div class="grid-3" id="themes-store-grid"></div>
+          </div>
+
+          <h3 style="margin-bottom:0.85rem;">🏅 Achievement Badges</h3>
+          <div class="grid-3" id="badges-grid"></div>
+        </section>
+
+        <!-- VIEW: SPECIALIZED MENTOR / GUARDIAN OVERSIGHT PORTAL -->
+        <section class="view-section hidden" id="view-mentor">
+          <div class="section-header">
+            <div>
+              <h1>🛡️ Mentor / Guardian Oversight Portal</h1>
+              <p>Audit emergency unlock abuse attempts, configure daily emergency caps, and monitor Scroll Sentinel intercepts.</p>
+            </div>
+            <span class="badge-pill pill-purple" id="mentor-role-pill">Portal Mode</span>
+          </div>
+
+          <div class="stats-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+            <div class="glass-card">
+              <div class="stat-label">🚨 Emergency Unlocks Today</div>
+              <div class="stat-value mono" style="color:#fda4af;" id="mentor-emerg-today">0 / 2</div>
+              <div class="stat-sub">Hard-blocked once cap is hit</div>
+            </div>
+            <div class="glass-card">
+              <div class="stat-label">👁️ Endless Scroll Intercepts</div>
+              <div class="stat-value mono" style="color:var(--c-cyan);" id="mentor-intercepts">0</div>
+              <div class="stat-sub">Auto-overlays triggered</div>
+            </div>
+            <div class="glass-card">
+              <div class="stat-label">🎯 Weak-Subject Mastery</div>
+              <div class="stat-value mono" style="color:var(--c-lime);" id="mentor-weak-solved">0 solved</div>
+              <div class="stat-sub">Prioritized questions cleared</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="glass-card">
+              <h3 style="margin-bottom:0.8rem;">🔐 Strictness & Anti-Abuse Policy</h3>
+              <div style="margin-bottom:0.9rem;">
+                <label style="display:block; font-size:0.82rem; color:var(--text-muted); margin-bottom:0.35rem;">Daily Emergency Unlock Cap (Prevents Repeated Reel Scrolling)</label>
+                <select id="mentor-cap-select">
+                  <option value="1">Ultra Strict: Max 1 per day</option>
+                  <option value="2" selected>Balanced Strict: Max 2 per day</option>
+                </select>
+              </div>
+              <div style="margin-bottom:1rem;">
+                <label style="display:block; font-size:0.82rem; color:var(--text-muted); margin-bottom:0.35rem;">Reels Allowed Before Endless Scroll Overlay Triggers</label>
+                <select id="mentor-reel-limit-select">
+                  <option value="2">Strict: 2 reels</option>
+                  <option value="3" selected>Standard: 3 reels</option>
+                  <option value="5">Relaxed: 5 reels</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" id="save-mentor-policy-btn">Save Oversight Policy</button>
+            </div>
+
+            <div class="glass-card">
+              <h3 style="margin-bottom:0.8rem;">📋 Emergency Unlock Audit Log</h3>
+              <div class="ledger-list" id="mentor-emergency-log"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SETTINGS & STRICT EMERGENCY UNLOCK -->
+        <section class="view-section hidden" id="view-settings">
+          <div class="section-header">
+            <div>
+              <h1>⚙️ Settings & Strict Emergency Unlock</h1>
+              <p>Update your study stack or request a strictly rate-limited emergency bypass.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="glass-card">
+              <h3 style="margin-bottom:0.9rem;">👤 Student Profile</h3>
+              <form id="settings-profile-form">
+                <div style="margin-bottom:0.85rem;">
+                  <label style="display:block; font-size:0.8rem; color:var(--text-muted); margin-bottom:0.3rem;">Name</label>
+                  <input type="text" id="settings-name" required />
+                </div>
+                <div style="margin-bottom:0.85rem;">
+                  <label style="display:block; font-size:0.8rem; color:var(--text-muted); margin-bottom:0.3rem;">Education Level</label>
+                  <select id="settings-level">
+                    <option value="High School">High School (Grades 9–12)</option>
+                    <option value="Undergraduate">Undergraduate / Engineering / College</option>
+                    <option value="Competitive Exams">Competitive Exams (JEE / NEET / SAT / GRE)</option>
+                    <option value="Self-Learner">Graduate / Self-Learner</option>
+                  </select>
+                </div>
+                <div style="margin-bottom:0.85rem;">
+                  <label style="display:block; font-size:0.8rem; color:var(--text-muted); margin-bottom:0.3rem;">Subjects</label>
+                  <div class="chip-grid" id="settings-subjects-grid"></div>
+                </div>
+                <div style="margin-bottom:1rem;">
+                  <label style="display:block; font-size:0.8rem; color:var(--text-muted); margin-bottom:0.3rem;">Weak Subjects (Priority)</label>
+                  <div class="chip-grid" id="settings-weak-grid"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+              </form>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:1.1rem;">
+              <!-- Strictly Rate-Limited Emergency Unlock -->
+              <div class="glass-card" style="border-color:rgba(244,63,94,0.48);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
+                  <h3 style="color:#fda4af;">🚨 Strict Emergency Unlock</h3>
+                  <span class="badge-pill pill-rose mono" id="emergency-quota-pill">0 / 2 Today</span>
+                </div>
+                <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.85rem;">
+                  Anti-abuse protection: limited to <strong>2 unlocks per day</strong> with a <strong>60-minute cooldown</strong> between uses and a 10-second mindful pause. You cannot spam emergency open to scroll reels!
+                </p>
+                <div style="margin-bottom:0.75rem;">
+                  <input type="text" id="emergency-reason-input" placeholder="Mandatory urgent reason (e.g., Urgent class update from professor)" />
+                </div>
+                <div id="emergency-cooldown-banner" class="badge-pill pill-amber hidden" style="width:100%; justify-content:center; padding:0.5rem; margin-bottom:0.75rem; border-radius:10px;"></div>
+                <button class="btn btn-danger" id="trigger-emergency-btn" style="width:100%;">
+                  Request 5m Emergency Unlock (10s Mindful Hold)
+                </button>
+              </div>
+
+              <div class="glass-card">
+                <h3 style="margin-bottom:0.5rem;">🛡️ Simulation & Data Controls</h3>
+                <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:0.95rem;">
+                  Websites cannot control external native apps. All app blocking, scroll-time stats, and cross-app overlays are simulated via <code>localStorage</code>. Built by <strong>Team DEEP THINKERS</strong>.
+                </p>
+                <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
+                  <button class="btn btn-outline btn-sm" id="replay-intro-btn">🎬 Replay Launch Animation</button>
+                  <button class="btn btn-outline btn-sm" id="export-data-btn">💾 Export JSON</button>
+                  <button class="btn btn-danger btn-sm" id="reset-demo-btn">⚠️ Reset Local Data</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
+      <button class="mobile-bottom-btn active" data-view="dashboard"><span>📊</span>Home</button>
+      <button class="mobile-bottom-btn" data-view="apps"><span>🔒</span>Reels</button>
+      <button class="mobile-bottom-btn" data-view="tutor"><span>🤖</span>AI</button>
+      <button class="mobile-bottom-btn" data-view="focus"><span>⏱️</span>Focus</button>
+      <button class="mobile-bottom-btn" data-view="mentor"><span>🛡️</span>Portal</button>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       ENDLESS SCROLL SENTINEL OVERLAY (AUTOMATIC HIJACK)
+       ========================================================= -->
+  <div id="scroll-sentinel-overlay" class="hidden">
+    <div class="sentinel-alert-box">
+      <div class="badge-pill pill-rose mono" style="margin-bottom:0.9rem;">👁️ SCROLL SENTINEL INTERCEPTED</div>
+      <div style="font-size:3.2rem; margin-bottom:0.4rem;">🛑</div>
+      <h2 style="font-size:1.85rem; margin-bottom:0.45rem; color:#fda4af;">Endless Scroll Detected!</h2>
+      <p id="sentinel-overlay-msg" style="color:var(--text-muted); font-size:0.92rem; margin-bottom:1.15rem;">
+        Whoa — you just scrolled rapidly through multiple feed cards. UNSCROLL froze the feed to break the dopamine loop.
+      </p>
+      <div class="glass-card" style="padding:0.85rem; margin-bottom:1.2rem; text-align:left; font-size:0.82rem;">
+        <div class="mono" style="color:var(--c-cyan);" id="sentinel-telemetry-readout">VELOCITY: 1,180 px/s • LOOP RISK: HIGH</div>
+      </div>
+      <div style="display:flex; gap:0.65rem; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-acid" id="sentinel-to-lock-btn">Unlock With 1 Quick Question ⚡</button>
+        <button class="btn btn-outline" id="sentinel-exit-feed-btn">Close Feed & Bank +5m 🛡️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: SMART LEARNING LOCK
+       ========================================================= -->
+  <div class="modal-overlay hidden" id="lock-modal">
+    <div class="modal-card" id="lock-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.9rem;">
+        <div style="display:flex; align-items:center; gap:0.55rem;">
+          <span style="font-size:1.45rem;" id="lock-app-icon">📱</span>
+          <div>
+            <div style="font-weight:700; font-size:0.96rem;" id="lock-app-title">Intercepted App</div>
+            <div style="font-size:0.75rem; color:var(--c-cyan);">Smart Learning Lock Active</div>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" id="close-lock-modal-btn">✕ Cancel</button>
+      </div>
+
+      <div id="lock-question-stage">
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:0.85rem;" id="lock-meta-pills"></div>
+        <h3 id="lock-question-text" style="font-size:1.14rem; line-height:1.45; margin-bottom:1rem; font-family:'Outfit',sans-serif;"></h3>
+        <div id="lock-options-list"></div>
+        <div id="lock-hint-box" class="badge-pill pill-cyan hidden" style="width:100%; padding:0.65rem 0.9rem; border-radius:12px; margin-top:0.5rem; white-space:normal;"></div>
+
+        <div id="lock-wrong-panel" class="explanation-box hidden">
+          <div style="font-weight:700; color:#fde68a; margin-bottom:0.35rem;">💡 Not quite — Quick breakdown:</div>
+          <p id="lock-explanation-text" style="font-size:0.88rem; margin-bottom:0.85rem;"></p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
+            <button class="btn btn-acid btn-sm" id="load-similar-btn">Solve Similar Question to Unlock →</button>
+            <button class="btn btn-outline btn-sm" id="ask-tutor-mistake-btn">🤖 Ask AI Tutor</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.1rem; padding-top:0.85rem; border-top:1px solid var(--border-glass); flex-wrap:wrap; gap:0.5rem;">
+          <button class="btn btn-outline btn-sm" id="show-hint-btn">💡 Hint</button>
+          <button class="btn btn-danger btn-sm" id="lock-emergency-btn">🚨 Emergency (<span id="lock-emerg-left">2</span> left)</button>
+        </div>
+      </div>
+
+      <div id="lock-success-stage" class="success-burst hidden">
+        <div class="success-circle">✓</div>
+        <h2 class="gradient-text" style="font-size:1.85rem; margin-bottom:0.35rem;">Brain Unlocked!</h2>
+        <p id="lock-success-msg" style="color:var(--text-muted); margin-bottom:1.1rem;"></p>
+        <div style="display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap; margin-bottom:1.25rem;" id="lock-reward-pills"></div>
+        <div style="display:flex; justify-content:center; gap:0.7rem; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="open-unlocked-app-btn">Open Simulated Reels (5m) →</button>
+          <button class="btn btn-acid" id="skip-app-bank-btn">Skip App & Bank +5m ⚡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: SIMULATED UNLOCKED APP WITH REAL SCROLLABLE REELS
+       ========================================================= -->
+  <div class="modal-overlay hidden" id="sim-app-modal">
+    <div class="modal-card" style="max-width:460px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+        <span class="badge-pill pill-emerald" id="sim-app-status-pill">🔓 Unlocked Feed</span>
+        <span class="badge-pill pill-cyan mono" id="sim-app-countdown">05:00</span>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.65rem;">
+        <h3 id="sim-app-name" style="font-size:1.2rem;">InstaScroll</h3>
+        <span class="badge-pill pill-amber mono" id="reel-counter-pill">Reels: 1 / 3 before Lock</span>
+      </div>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:0.75rem; text-align:left;">
+        Scroll down inside the feed below to test the <strong>Live Endless Scroll Sentinel</strong>!
+      </p>
+
+      <!-- Live Scrollable Reels Container -->
+      <div class="reels-phone" id="sim-reels-container"></div>
+
+      <div style="display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-acid btn-sm" id="lock-early-btn">🔒 Lock Early & Bank Time</button>
+        <button class="btn btn-outline btn-sm" id="close-sim-app-btn">Close Preview</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT
+       ========================================================= -->
+  <script>
+    /* ===========================================================
+       1. FIREBASE GOOGLE AUTH CONFIGURATION (OPTIONAL)
+       Replace YOUR_* placeholders to enable live Google Sign-In.
+       Demo Google Portal Login works out-of-the-box via LocalStorage.
+       =========================================================== */
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      appId: "YOUR_FIREBASE_APP_ID"
+    };
+
+    let firebaseReady = false;
+    let firebaseAuth = null;
+    let selectedPortalRole = "student";
+
+    function initFirebase() {
+      const hasReal =
+        FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("YOUR_") &&
+        FIREBASE_CONFIG.projectId && !FIREBASE_CONFIG.projectId.startsWith("YOUR_");
+      if (hasReal && typeof firebase !== "undefined") {
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+          firebaseAuth = firebase.auth();
+          firebaseReady = true;
+        } catch (err) {
+          console.warn("Firebase init skipped:", err);
+          firebaseReady = false;
+        }
+      }
+      updateFirebaseBanner();
+    }
+
+    function updateFirebaseBanner() {
+      const el = document.getElementById("firebase-status-banner");
+      if (!el) return;
+      if (firebaseReady) {
+        el.className = "badge-pill pill-emerald";
+        el.textContent = "✓ Google Firebase Auth Ready — Sign in above";
+      } else {
+        el.className = "badge-pill pill-amber";
+        el.textContent = "ℹ Firebase keys not set yet — Use Demo Portal Login below";
+      }
+    }
+
+    /* ===========================================================
+       2. CONSTANTS, REELS DATA & 60-QUESTION BANK
+       =========================================================== */
+    const STORAGE_KEY = "unscroll_v2_state";
+    const GEMINI_KEY_STORAGE = "unscroll_gemini_api_key";
+    const ALL_SUBJECTS = ["Mathematics", "Physics", "Chemistry", "Computer Science", "Biology", "History"];
+
+    const DISTRACTING_APPS = [
+      { id: "instascroll", name: "InstaScroll", category: "Short Reels", icon: "📸", gradient: "linear-gradient(135deg,#ec4899,#f97316)" },
+      { id: "tikloop", name: "TikLoop", category: "Endless Shorts", icon: "🎵", gradient: "linear-gradient(135deg,#06b6d4,#8b5cf6)" },
+      { id: "tubebinge", name: "TubeBinge", category: "Autoplay Videos", icon: "▶️", gradient: "linear-gradient(135deg,#ef4444,#b91c1c)" },
+      { id: "chatterx", name: "ChatterX", category: "Infinite Threads", icon: "💬", gradient: "linear-gradient(135deg,#3b82f6,#1d4ed8)" },
+      { id: "gamepulse", name: "GamePulse", category: "Dopamine Arcade", icon: "🎮", gradient: "linear-gradient(135deg,#10b981,#047857)" },
+      { id: "memestream", name: "MemeStream", category: "2AM Meme Loop", icon: "😂", gradient: "linear-gradient(135deg,#f59e0b,#ea580c)" }
+    ];
+
+    const SIM_REELS_CARDS = [
+      { tag: "🔥 Trending Reel #1", title: "POV: You said 'just 2 minutes' 45 minutes ago", sub: "1.8M likes • Swipe down to see next reel", bg: "linear-gradient(160deg, rgba(236,72,153,0.3), rgba(15,23,42,0.95))" },
+      { tag: "🎵 Viral Audio #2", title: "Ranking Midnight Ramen Hacks (Part 14)", sub: "890K likes • Endless loop warming up...", bg: "linear-gradient(160deg, rgba(139,92,246,0.32), rgba(15,23,42,0.95))" },
+      { tag: "😂 Meme Drop #3", title: "Me calculating minimum marks to pass instead of studying", sub: "2.1M likes • Scroll Sentinel watching velocity...", bg: "linear-gradient(160deg, rgba(6,182,212,0.3), rgba(15,23,42,0.95))" },
+      { tag: "⚡ Autoplay #4", title: "Watch 10,000 Dominoes Fall in Slow-Mo", sub: "3.4M likes • Danger: Dopamine trap active!", bg: "linear-gradient(160deg, rgba(245,158,11,0.3), rgba(15,23,42,0.95))" },
+      { tag: "💬 Hot Take #5", title: "Unpopular opinion thread with 9,400 replies", sub: "Endless scroll risk critical...", bg: "linear-gradient(160deg, rgba(244,63,94,0.32), rgba(15,23,42,0.95))" },
+      { tag: "🎮 Clip #6", title: "Insane last-second clutch compilation", sub: "Still scrolling? Sentinel is locking in...", bg: "linear-gradient(160deg, rgba(16,185,129,0.3), rgba(15,23,42,0.95))" }
+    ];
+
+    const QUESTION_BANK = [
+      // MATHEMATICS
+      { id: "m1", subject: "Mathematics", topic: "linear", difficulty: "easy", question: "Solve for x: 3x + 7 = 22", options: ["x = 3", "x = 5", "x = 7", "x = 15"], answerIndex: 1, hint: "Subtract 7, then divide by 3.", explanation: "3x = 22 - 7 = 15, so x = 5." },
+      { id: "m2", subject: "Mathematics", topic: "linear", difficulty: "easy", question: "Solve for x: 4x - 5 = 19", options: ["x = 4", "x = 5", "x = 6", "x = 7"], answerIndex: 2, hint: "Add 5 to both sides first.", explanation: "4x = 24, so x = 6." },
+      { id: "m3", subject: "Mathematics", topic: "quadratics", difficulty: "medium", question: "What are the roots of x² - 5x + 6 = 0?", options: ["x = 1, 6", "x = 2, 3", "x = -2, -3", "x = -1, 6"], answerIndex: 1, hint: "Multiply to +6, add to -5.", explanation: "Factors to (x - 2)(x - 3) = 0, giving x = 2 and x = 3." },
+      { id: "m4", subject: "Mathematics", topic: "quadratics", difficulty: "medium", question: "What are the roots of x² - 7x + 12 = 0?", options: ["x = 2, 6", "x = 3, 4", "x = -3, -4", "x = 1, 12"], answerIndex: 1, hint: "Factor into (x - a)(x - b).", explanation: "(x - 3)(x - 4) = 0 gives roots x = 3 and x = 4." },
+      { id: "m5", subject: "Mathematics", topic: "calc", difficulty: "medium", question: "What is the derivative of f(x) = 4x³?", options: ["12x²", "4x²", "12x³", "3x²"], answerIndex: 0, hint: "Power rule: multiply by exponent, subtract 1.", explanation: "d/dx(4x³) = 4·3·x² = 12x²." },
+      { id: "m6", subject: "Mathematics", topic: "calc", difficulty: "hard", question: "What is the derivative of f(x) = 5x⁴ - 2x?", options: ["20x³ - 2", "20x⁴ - 2", "5x³ - 2", "20x³ - 2x"], answerIndex: 0, hint: "Apply power rule to each term.", explanation: "d/dx(5x⁴) = 20x³ and d/dx(-2x) = -2, so 20x³ - 2." },
+      { id: "m7", subject: "Mathematics", topic: "trig", difficulty: "easy", question: "For any angle θ, what is sin²(θ) + cos²(θ)?", options: ["0", "1", "2", "tan(θ)"], answerIndex: 1, hint: "Pythagorean identity on the unit circle.", explanation: "On the unit circle x² + y² = 1, so sin²(θ) + cos²(θ) = 1." },
+      { id: "m8", subject: "Mathematics", topic: "trig", difficulty: "medium", question: "What is the exact value of sin(30°) + cos(60°)?", options: ["0.5", "1", "√3", "1.5"], answerIndex: 1, hint: "Both equal 1/2.", explanation: "1/2 + 1/2 = 1." },
+      { id: "m9", subject: "Mathematics", topic: "prob", difficulty: "hard", question: "Roll a fair 6-sided die. Probability of rolling a prime number?", options: ["1/6", "1/3", "1/2", "2/3"], answerIndex: 2, hint: "1 is NOT prime.", explanation: "Primes are 2, 3, 5 → 3/6 = 1/2." },
+      { id: "m10", subject: "Mathematics", topic: "prob", difficulty: "hard", question: "Toss 2 fair coins. Probability of at least one head?", options: ["1/4", "1/2", "3/4", "1"], answerIndex: 2, hint: "Outcomes: HH, HT, TH, TT.", explanation: "3 out of 4 outcomes have at least one head → 3/4." },
+
+      // PHYSICS
+      { id: "p1", subject: "Physics", topic: "newton", difficulty: "easy", question: "A 4 kg object accelerates at 3 m/s². What is the net force?", options: ["7 N", "12 N", "1.33 N", "36 N"], answerIndex: 1, hint: "F = m × a.", explanation: "F = 4 kg × 3 m/s² = 12 N." },
+      { id: "p2", subject: "Physics", topic: "newton", difficulty: "easy", question: "A 30 N force accelerates a cart at 5 m/s². What is its mass?", options: ["6 kg", "25 kg", "35 kg", "150 kg"], answerIndex: 0, hint: "m = F / a.", explanation: "m = 30 / 5 = 6 kg." },
+      { id: "p3", subject: "Physics", topic: "kinematics", difficulty: "medium", question: "Starting from rest, a car accelerates at 4 m/s² for 5 s. Final velocity?", options: ["9 m/s", "20 m/s", "50 m/s", "100 m/s"], answerIndex: 1, hint: "v = u + at.", explanation: "v = 0 + 4 × 5 = 20 m/s." },
+      { id: "p4", subject: "Physics", topic: "kinematics", difficulty: "medium", question: "From rest, an object accelerates at 2 m/s² for 6 s. Distance covered?", options: ["12 m", "24 m", "36 m", "72 m"], answerIndex: 2, hint: "s = ½at².", explanation: "s = ½ × 2 × 6² = 36 m." },
+      { id: "p5", subject: "Physics", topic: "circuits", difficulty: "easy", question: "Voltage across a 5 Ω resistor carrying 3 A of current?", options: ["1.67 V", "8 V", "15 V", "45 V"], answerIndex: 2, hint: "Ohm's Law: V = I × R.", explanation: "V = 3 A × 5 Ω = 15 V." },
+      { id: "p6", subject: "Physics", topic: "circuits", difficulty: "medium", question: "Two 6 Ω resistors in parallel have what equivalent resistance?", options: ["12 Ω", "6 Ω", "3 Ω", "1.5 Ω"], answerIndex: 2, hint: "1/Req = 1/R1 + 1/R2.", explanation: "1/Req = 1/6 + 1/6 = 1/3 → Req = 3 Ω." },
+      { id: "p7", subject: "Physics", topic: "energy", difficulty: "medium", question: "Kinetic energy of a 2 kg ball moving at 6 m/s?", options: ["12 J", "18 J", "36 J", "72 J"], answerIndex: 2, hint: "KE = ½mv².", explanation: "KE = ½ × 2 × 36 = 36 J." },
+      { id: "p8", subject: "Physics", topic: "energy", difficulty: "hard", question: "If an object's speed triples (mass constant), kinetic energy multiplies by:", options: ["3×", "6×", "9×", "27×"], answerIndex: 2, hint: "KE scales with v².", explanation: "3² = 9× increase in kinetic energy." },
+      { id: "p9", subject: "Physics", topic: "waves", difficulty: "hard", question: "A wave has frequency 50 Hz and wavelength 4 m. Wave speed?", options: ["12.5 m/s", "54 m/s", "200 m/s", "400 m/s"], answerIndex: 2, hint: "v = f × λ.", explanation: "v = 50 × 4 = 200 m/s." },
+      { id: "p10", subject: "Physics", topic: "waves", difficulty: "hard", question: "Sound waves travel fastest through which medium?", options: ["Vacuum", "Air", "Water", "Steel"], answerIndex: 3, hint: "Stiffer, denser molecular lattices transmit vibrations fastest.", explanation: "Sound travels fastest in stiff solids like steel (~5,960 m/s)." },
+
+      // CHEMISTRY
+      { id: "c1", subject: "Chemistry", topic: "atoms", difficulty: "easy", question: "Which subatomic particle defines an element's atomic number?", options: ["Neutron", "Proton", "Electron", "Photon"], answerIndex: 1, hint: "Found in the nucleus with a +1 charge.", explanation: "Proton count determines the atomic number and element identity." },
+      { id: "c2", subject: "Chemistry", topic: "atoms", difficulty: "easy", question: "Carbon-14 has 6 protons. How many neutrons does it have?", options: ["6", "8", "14", "20"], answerIndex: 1, hint: "Mass number - Protons.", explanation: "14 - 6 = 8 neutrons." },
+      { id: "c3", subject: "Chemistry", topic: "ph", difficulty: "easy", question: "A solution with pH 3 is:", options: ["Strongly basic", "Neutral", "Acidic", "Weakly basic"], answerIndex: 2, hint: "pH < 7 is acidic.", explanation: "Values below 7 on the pH scale are acidic." },
+      { id: "c4", subject: "Chemistry", topic: "ph", difficulty: "medium", question: "How many times more acidic is pH 2 than pH 4?", options: ["2×", "10×", "20×", "100×"], answerIndex: 3, hint: "Base-10 log scale.", explanation: "A 2-unit drop equals 10² = 100× higher H⁺ concentration." },
+      { id: "c5", subject: "Chemistry", topic: "bonds", difficulty: "medium", question: "Bond formed when two nonmetals share valence electrons:", options: ["Ionic", "Covalent", "Metallic", "Hydrogen"], answerIndex: 1, hint: "Co- = shared.", explanation: "Nonmetals share electrons to form covalent bonds." },
+      { id: "c6", subject: "Chemistry", topic: "bonds", difficulty: "medium", question: "Primary bond holding table salt (NaCl) together:", options: ["Nonpolar covalent", "Ionic bond", "Metallic bond", "Van der Waals"], answerIndex: 1, hint: "Metal + Nonmetal.", explanation: "Na transfers an electron to Cl, forming Na⁺ and Cl⁻ ions." },
+      { id: "c7", subject: "Chemistry", topic: "moles", difficulty: "medium", question: "Approximate molar mass of H₂O (H=1, O=16)?", options: ["17 g/mol", "18 g/mol", "20 g/mol", "34 g/mol"], answerIndex: 1, hint: "2(1) + 16.", explanation: "Water's molar mass is 18 g/mol." },
+      { id: "c8", subject: "Chemistry", topic: "moles", difficulty: "hard", question: "How many moles are in 36 g of water (18 g/mol)?", options: ["0.5 mol", "1 mol", "2 mol", "18 mol"], answerIndex: 2, hint: "n = mass / molar mass.", explanation: "36 / 18 = 2 moles." },
+      { id: "c9", subject: "Chemistry", topic: "gas", difficulty: "hard", question: "At constant temperature, halving an ideal gas's volume makes pressure:", options: ["Halve", "Stay equal", "Double", "Quadruple"], answerIndex: 2, hint: "Boyle's Law: P₁V₁ = P₂V₂.", explanation: "Pressure and volume are inversely proportional, so pressure doubles." },
+      { id: "c10", subject: "Chemistry", topic: "gas", difficulty: "hard", question: "Charles's Law: at constant pressure, heating an ideal gas makes volume:", options: ["Decrease", "Increase", "Drop to zero", "Stay constant"], answerIndex: 1, hint: "V / T = constant.", explanation: "Higher temperature expands gas volume proportionally." },
+
+      // COMPUTER SCIENCE
+      { id: "cs1", subject: "Computer Science", topic: "bigo", difficulty: "easy", question: "Worst-case time complexity of Binary Search on a sorted array?", options: ["O(1)", "O(log n)", "O(n)", "O(n²)"], answerIndex: 1, hint: "Halves search space each step.", explanation: "Cutting n in half each step takes log₂(n) steps → O(log n)." },
+      { id: "cs2", subject: "Computer Science", topic: "bigo", difficulty: "medium", question: "Average-case lookup time complexity in a Hash Table?", options: ["O(1)", "O(log n)", "O(n)", "O(n log n)"], answerIndex: 0, hint: "Direct bucket indexing.", explanation: "Hashing maps keys directly to memory slots in O(1) average time." },
+      { id: "cs3", subject: "Computer Science", topic: "ds", difficulty: "easy", question: "Which data structure uses LIFO (Last-In, First-Out)?", options: ["Queue", "Stack", "Linked List", "Graph"], answerIndex: 1, hint: "Like a stack of pancakes.", explanation: "A Stack pops the most recently pushed element first." },
+      { id: "cs4", subject: "Computer Science", topic: "ds", difficulty: "easy", question: "Which data structure uses FIFO (First-In, First-Out)?", options: ["Stack", "Queue", "Trie", "Heap"], answerIndex: 1, hint: "Like a coffee shop line.", explanation: "A Queue serves items in arrival order." },
+      { id: "cs5", subject: "Computer Science", topic: "binary", difficulty: "easy", question: "Decimal value of binary 1011₂?", options: ["9", "10", "11", "13"], answerIndex: 2, hint: "8 + 0 + 2 + 1.", explanation: "1011₂ = 8 + 2 + 1 = 11." },
+      { id: "cs6", subject: "Computer Science", topic: "binary", difficulty: "medium", question: "Binary representation of decimal 14?", options: ["1100₂", "1101₂", "1110₂", "1010₂"], answerIndex: 2, hint: "8 + 4 + 2.", explanation: "14 = 8 + 4 + 2 + 0 = 1110₂." },
+      { id: "cs7", subject: "Computer Science", topic: "web", difficulty: "medium", question: "Which HTTP status code means 'Not Found'?", options: ["200", "301", "404", "500"], answerIndex: 2, hint: "Classic missing web page code.", explanation: "404 indicates the requested resource wasn't found." },
+      { id: "cs8", subject: "Computer Science", topic: "web", difficulty: "medium", question: "Which protocol encrypts HTTP traffic with TLS?", options: ["FTP", "HTTPS", "SMTP", "Telnet"], answerIndex: 1, hint: "Look for the 'S'.", explanation: "HTTPS wraps HTTP in TLS encryption." },
+      { id: "cs9", subject: "Computer Science", topic: "sort", difficulty: "hard", question: "Which sort guarantees O(n log n) even in the worst case?", options: ["Bubble Sort", "Insertion Sort", "Merge Sort", "Selection Sort"], answerIndex: 2, hint: "Divide-and-conquer merge.", explanation: "Merge Sort always divides evenly and merges in linear time: O(n log n)." },
+      { id: "cs10", subject: "Computer Science", topic: "sort", difficulty: "hard", question: "Which BST traversal visits nodes in sorted ascending order?", options: ["Pre-order", "In-order", "Post-order", "BFS"], answerIndex: 1, hint: "Left → Root → Right.", explanation: "In-order traversal always yields sorted values for a BST." },
+
+      // BIOLOGY
+      { id: "b1", subject: "Biology", topic: "cells", difficulty: "easy", question: "Which organelle generates most ATP via cellular respiration?", options: ["Ribosome", "Mitochondrion", "Golgi body", "Lysosome"], answerIndex: 1, hint: "Powerhouse of the cell.", explanation: "Mitochondria produce ATP through aerobic respiration." },
+      { id: "b2", subject: "Biology", topic: "cells", difficulty: "easy", question: "Which organelle builds proteins from mRNA instructions?", options: ["Ribosome", "Vacuole", "Chloroplast", "Centriole"], answerIndex: 0, hint: "Translates codons into amino acids.", explanation: "Ribosomes synthesize polypeptide chains." },
+      { id: "b3", subject: "Biology", topic: "dna", difficulty: "easy", question: "In DNA, Adenine (A) always pairs with:", options: ["Cytosine (C)", "Guanine (G)", "Thymine (T)", "Uracil (U)"], answerIndex: 2, hint: "A–T, C–G.", explanation: "Adenine hydrogen-bonds with Thymine in DNA." },
+      { id: "b4", subject: "Biology", topic: "dna", difficulty: "medium", question: "Transcription copies a DNA gene into:", options: ["tRNA only", "mRNA", "Glucose", "Lipids"], answerIndex: 1, hint: "DNA → RNA → Protein.", explanation: "RNA polymerase synthesizes messenger RNA (mRNA)." },
+      { id: "b5", subject: "Biology", topic: "photo", difficulty: "medium", question: "Where does photosynthesis occur in plant cells?", options: ["Mitochondrion", "Chloroplast", "Nucleus", "Lysosome"], answerIndex: 1, hint: "Contains chlorophyll.", explanation: "Chloroplasts convert sunlight, CO₂, and water into glucose and O₂." },
+      { id: "b6", subject: "Biology", topic: "photo", difficulty: "medium", question: "Gas released as a byproduct of photosynthesis:", options: ["CO₂", "Nitrogen", "Oxygen", "Methane"], answerIndex: 2, hint: "Essential for human breathing.", explanation: "Water splitting releases O₂." },
+      { id: "b7", subject: "Biology", topic: "div", difficulty: "medium", question: "Division that creates 4 genetically unique haploid gametes:", options: ["Mitosis", "Meiosis", "Binary fission", "Budding"], answerIndex: 1, hint: "Halves chromosome count.", explanation: "Meiosis produces 4 unique haploid gametes." },
+      { id: "b8", subject: "Biology", topic: "div", difficulty: "hard", question: "Mitosis phase where chromosomes line up in the cell's middle:", options: ["Prophase", "Metaphase", "Anaphase", "Telophase"], answerIndex: 1, hint: "M for Middle.", explanation: "Chromosomes align at the metaphase plate during Metaphase." },
+      { id: "b9", subject: "Biology", topic: "body", difficulty: "hard", question: "Blood vessels carrying blood AWAY from the heart:", options: ["Veins", "Arteries", "Capillaries only", "Lymph ducts"], answerIndex: 1, hint: "A for Away.", explanation: "Arteries carry blood away from the heart." },
+      { id: "b10", subject: "Biology", topic: "body", difficulty: "hard", question: "Pancreatic hormone that lowers blood glucose:", options: ["Glucagon", "Insulin", "Adrenaline", "Cortisol"], answerIndex: 1, hint: "Triggers cells to absorb glucose.", explanation: "Insulin reduces blood sugar after meals." },
+
+      // HISTORY
+      { id: "h1", subject: "History", topic: "ind", difficulty: "easy", question: "Where did the Industrial Revolution first begin?", options: ["France", "Great Britain", "Germany", "Japan"], answerIndex: 1, hint: "1760s coal and textile mills.", explanation: "It began in Great Britain in the mid-18th century." },
+      { id: "h2", subject: "History", topic: "ind", difficulty: "easy", question: "Who dramatically improved the steam engine in the late 1700s?", options: ["James Watt", "Nikola Tesla", "Galileo", "Gutenberg"], answerIndex: 0, hint: "SI unit of power.", explanation: "James Watt's separate condenser revolutionized steam power." },
+      { id: "h3", subject: "History", topic: "ren", difficulty: "easy", question: "Birthplace region of the European Renaissance:", options: ["Scandinavia", "Northern Italy", "Iberia", "Britain"], answerIndex: 1, hint: "Florence and Venice.", explanation: "The Renaissance began in 14th-century Northern Italy." },
+      { id: "h4", subject: "History", topic: "ren", difficulty: "medium", question: "Major impact of Gutenberg's printing press (c. 1440):", options: ["Ended trade", "Massively boosted literacy & spread of ideas", "Invented electricity", "Replaced farming"], answerIndex: 1, hint: "Books became cheap.", explanation: "Affordable printed books accelerated science and literacy." },
+      { id: "h5", subject: "History", topic: "anc", difficulty: "medium", question: "Ancient people who created cuneiform in Mesopotamia:", options: ["Sumerians", "Romans", "Mayans", "Vikings"], answerIndex: 0, hint: "Tigris-Euphrates valley.", explanation: "The Sumerians developed cuneiform around 3200 BCE." },
+      { id: "h6", subject: "History", topic: "anc", difficulty: "medium", question: "River along which Harappan civilization flourished:", options: ["Nile", "Indus", "Yellow", "Danube"], answerIndex: 1, hint: "Indus Valley.", explanation: "Mohenjo-daro and Harappa thrived along the Indus River." },
+      { id: "h7", subject: "History", topic: "mod", difficulty: "medium", question: "Year India gained independence:", options: ["1942", "1945", "1947", "1950"], answerIndex: 2, hint: "August 15.", explanation: "India became independent on August 15, 1947." },
+      { id: "h8", subject: "History", topic: "mod", difficulty: "hard", question: "Global peacekeeping organization founded in 1945:", options: ["League of Nations", "United Nations", "NATO", "EU"], answerIndex: 1, hint: "Replaced the League of Nations.", explanation: "The UN was founded on October 24, 1945." },
+      { id: "h9", subject: "History", topic: "cold", difficulty: "hard", question: "Wall whose 1989 fall symbolized the Cold War's end:", options: ["Great Wall", "Berlin Wall", "Hadrian's Wall", "Western Wall"], answerIndex: 1, hint: "Divided Germany.", explanation: "The Berlin Wall fell on November 9, 1989." },
+      { id: "h10", subject: "History", topic: "cold", difficulty: "hard", question: "1957 satellite that started the Space Race:", options: ["Apollo 11", "Sputnik 1", "Voyager 1", "Hubble"], answerIndex: 1, hint: "First artificial Earth satellite.", explanation: "Sputnik 1 launched on October 4, 1957." }
+    ];
+
+    const BADGE_DEFS = [
+      { id: "first_unlock", name: "First Unlock", icon: "🔓", desc: "Clear your first Smart Learning Lock", check: s => s.stats.totalCorrect >= 1 },
+      { id: "scroll_breaker", name: "Scroll Breaker", icon: "⚡", desc: "Solve 5 learning lock questions", check: s => s.stats.totalCorrect >= 5 },
+      { id: "weak_warrior", name: "Weak-Spot Slayer", icon: "🎯", desc: "Solve 3 weak-subject questions", check: s => s.stats.weakCorrect >= 3 },
+      { id: "sentinel_survivor", name: "Sentinel Beater", icon: "👁️", desc: "Beat an Endless Scroll Overlay intercept", check: s => s.stats.sentinelIntercepts >= 1 },
+      { id: "hard_hero", name: "Hard Mode Pro", icon: "🧠", desc: "Answer 2 Hard questions correctly", check: s => (s.stats.byDifficulty.hard?.correct || 0) >= 2 },
+      { id: "deep_focus", name: "Locked In", icon: "⏱️", desc: "Complete a Focus Timer session", check: s => s.focusHistory.length >= 1 },
+      { id: "time_banker", name: "Time Whale", icon: "⏳", desc: "Earn 25+ minutes in Scroll Bank", check: s => s.timeBank.earned >= 25 },
+      { id: "ai_scholar", name: "AI Co-Pilot", icon: "🤖", desc: "Chat with the UNSCROLL AI Tutor", check: s => s.chatHistory.filter(m => m.role === "user").length >= 1 },
+      { id: "zero_abuse", name: "Self-Control", icon: "🛡️", desc: "Save 25+ min from scrolling", check: s => s.stats.scrollSavedMin >= 25 }
+    ];
+
+    const THEME_STORE = [
+      { id: "default", name: "Cyber Violet", preview: "linear-gradient(135deg,#a855f7,#3b82f6,#22d3ee)", cost: 0 },
+      { id: "acid", name: "Gen-Z Acid Lime", preview: "linear-gradient(135deg,#22d3ee,#10b981,#a3e635)", cost: 120 },
+      { id: "plasma", name: "Hyper Plasma", preview: "linear-gradient(135deg,#ec4899,#8b5cf6,#38bdf8)", cost: 200 }
+    ];
+
+    /* ===========================================================
+       3. STATE MANAGEMENT (LOCALSTORAGE + DAILY EMERGENCY LIMITS)
+       =========================================================== */
+    function createDefaultState() {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      return {
+        auth: { loggedIn: false, mode: "demo", portalRole: "student", uid: null, email: "" },
+        profileCompleted: false,
+        profile: {
+          name: "Alex Mercer",
+          educationLevel: "Undergraduate",
+          subjects: ["Mathematics", "Physics", "Computer Science"],
+          weakSubjects: ["Physics"]
+        },
+        policy: {
+          dailyEmergencyCap: 2,
+          emergencyCooldownMin: 60,
+          reelsBeforeSentinel: 3,
+          pageSentinelEnabled: true
+        },
+        stats: {
+          streak: 1,
+          lastActiveDate: todayKey,
+          points: 60,
+          totalAnswered: 0,
+          totalCorrect: 0,
+          weakCorrect: 0,
+          currentCombo: 0,
+          bestCombo: 0,
+          scrollSavedMin: 0,
+          dailyLocksToday: 0,
+          dailyDate: todayKey,
+          emergencyUsedToday: 0,
+          lastEmergencyTs: 0,
+          sentinelIntercepts: 0,
+          bySubject: {},
+          byDifficulty: { easy: { attempted: 0, correct: 0 }, medium: { attempted: 0, correct: 0 }, hard: { attempted: 0, correct: 0 } },
+          dailyHistory: { [todayKey]: 0 }
+        },
+        emergencyAuditLog: [],
+        recentQuestionIds: [],
+        lastMistake: null,
+        unlockedApps: {},
+        timeBank: {
+          balance: 10,
+          earned: 10,
+          spent: 0,
+          ledger: [{ time: nowTime(), label: "Welcome Bonus", delta: "+10 min" }]
+        },
+        activityLog: [{ time: nowTime(), text: "UNSCROLL 2.0 by DEEP THINKERS Armed (+60 XP)" }],
+        focusHistory: [],
+        unlockedThemes: ["default"],
+        activeTheme: "default",
+        earnedBadges: [],
+        chatHistory: [
+          { role: "ai", text: "Yo! I'm your UNSCROLL AI Tutor (by Team DEEP THINKERS) ⚡\n\nI give instant answers right out of the box—or paste a free Google Gemini API key in the bar above to supercharge me with live Gemini 2.5 Flash!\n\nTry asking a math equation, a physics/CS concept, or tap 'Explain my last mistake'." }
+        ]
+      };
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          policy: { ...def.policy, ...(parsed.policy || {}) },
+          stats: {
+            ...def.stats,
+            ...(parsed.stats || {}),
+            byDifficulty: {
+              ...def.stats.byDifficulty,
+              ...(parsed.stats?.byDifficulty || {})
+            }
+          }
+        };
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function logActivity(text) {
+      state.activityLog.unshift({ time: nowTime(), text });
+      if (state.activityLog.length > 25) state.activityLog.pop();
+    }
+
+    function addBankEntry(label, deltaMin) {
+      state.timeBank.balance = Math.max(0, state.timeBank.balance + deltaMin);
+      if (deltaMin > 0) state.timeBank.earned += deltaMin;
+      if (deltaMin < 0) state.timeBank.spent += Math.abs(deltaMin);
+      state.timeBank.ledger.unshift({ time: nowTime(), label, delta: (deltaMin >= 0 ? "+" : "") + deltaMin + " min" });
+      if (state.timeBank.ledger.length > 30) state.timeBank.ledger.pop();
+    }
+
+    function checkDailyRollover() {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (state.stats.dailyDate !== todayKey) {
+        const diffDays = Math.round((new Date(todayKey) - new Date(state.stats.lastActiveDate)) / 86400000);
+        state.stats.streak = diffDays === 1 ? state.stats.streak + 1 : diffDays > 1 ? 1 : state.stats.streak;
+        state.stats.lastActiveDate = todayKey;
+        state.stats.dailyDate = todayKey;
+        state.stats.dailyLocksToday = 0;
+        state.stats.emergencyUsedToday = 0;
+        if (!state.stats.dailyHistory[todayKey]) state.stats.dailyHistory[todayKey] = 0;
+        saveState();
+      }
+    }
+
+    /* ===========================================================
+       4. ELECTRIC TOUCH RIPPLE & CARD SPOTLIGHT EFFECTS
+       =========================================================== */
+    function initTouchAnimations() {
+      const layer = document.getElementById("touch-ripple-layer");
+
+      document.addEventListener("pointerdown", e => {
+        const ring = document.createElement("div");
+        ring.className = "touch-ring";
+        ring.style.left = e.clientX + "px";
+        ring.style.top = e.clientY + "px";
+        layer.appendChild(ring);
+        setTimeout(() => ring.remove(), 650);
+
+        for (let i = 0; i < 5; i++) {
+          const spark = document.createElement("div");
+          spark.className = "touch-spark";
+          const angle = (Math.PI * 2 * i) / 5 + Math.random() * 0.5;
+          const dist = 24 + Math.random() * 24;
+          spark.style.left = e.clientX + "px";
+          spark.style.top = e.clientY + "px";
+          spark.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+          spark.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+          layer.appendChild(spark);
+          setTimeout(() => spark.remove(), 520);
+        }
+      });
+
+      document.addEventListener("pointermove", e => {
+        const card = e.target.closest(".glass-card");
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(-8px)";
+        el.style.transition = "all 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 3300);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#a855f7", "#3b82f6", "#22d3ee", "#a3e635", "#fbbf24", "#ec4899"];
+      const particles = Array.from({ length: 90 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+        y: canvas.height / 2 - 40,
+        vx: (Math.random() - 0.5) * 15,
+        vy: Math.random() * -14 - 4,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 14,
+        alpha: 1
+      }));
+      let f = 0;
+      function anim() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.36; p.rot += p.vRot; p.alpha -= 0.013;
+          if (p.alpha > 0) {
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+        });
+        if (++f < 95) requestAnimationFrame(anim);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      anim();
+    }
+
+    /* ===========================================================
+       5. UPGRADED WARP LAUNCH ANIMATION
+       =========================================================== */
+    const INTRO_CARDS = [
+      { doomTag: "🔥 Viral Reel #992", doomTitle: "POV: 15s Clip That Steals 40 Minutes", doomMeta: "1.9M likes • Autoplay locked...", learnTag: "⚡ Physics Drop", learnTitle: "Newton's 2nd Law: F = m × a", learnMeta: "Active recall • +25 XP" },
+      { doomTag: "💬 Infinite Thread", doomTitle: "52 New Drama Replies While You Studied", doomMeta: "Keep swiping...", learnTag: "💻 CS Cheat Code", learnTitle: "Binary Search = O(log n)", learnMeta: "Halve the array every step" },
+      { doomTag: "😂 2AM Meme Loop", doomTitle: "'Just 5 More Minutes' Trap", doomMeta: "Focus battery: 9%", learnTag: "🧬 Bio Recall", learnTitle: "DNA Base Pairs: A–T & C–G", learnMeta: "Locked into long-term memory" },
+      { doomTag: "▶️ Binge Queue", doomTitle: "Top 100 Fails Compilation", doomMeta: "Next video in 2s...", learnTag: "📐 Math Core", learnTitle: "sin²(θ) + cos²(θ) = 1", learnMeta: "Identity mastered" },
+      { doomTag: "📱 Ping Trap", doomTitle: "Someone Liked Your Story", doomMeta: "Tap to scroll again...", learnTag: "⚗️ Chem Core", learnTitle: "pH Is Base-10 Logarithmic", learnMeta: "pH 2 is 100× stronger than pH 4" },
+      { doomTag: "🎮 Endless Feed", doomTitle: "Zero-Friction Dopamine Loop", doomMeta: "Time lost: 1h 14m", learnTag: "🌍 History Key", learnTitle: "Gutenberg Press (c. 1440)", learnMeta: "Sparked Europe's info boom" }
+    ];
+
+    let introRaf = null;
+    let warpRaf = null;
+    let introTimers = [];
+
+    function resizeWarpCanvas() {
+      const canvas = document.getElementById("warp-canvas");
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function runWarpCanvas() {
+      const canvas = document.getElementById("warp-canvas");
+      const ctx = canvas.getContext("2d");
+      resizeWarpCanvas();
+      const stars = Array.from({ length: 110 }, () => ({
+        x: (Math.random() - 0.5) * canvas.width,
+        y: (Math.random() - 0.5) * canvas.height,
+        z: Math.random() * canvas.width
+      }));
+      function draw() {
+        ctx.fillStyle = "rgba(4, 5, 14, 0.35)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const cx = canvas.width / 2, cy = canvas.height / 2;
+        stars.forEach(s => {
+          s.z -= 9;
+          if (s.z <= 1) {
+            s.x = (Math.random() - 0.5) * canvas.width;
+            s.y = (Math.random() - 0.5) * canvas.height;
+            s.z = canvas.width;
+          }
+          const k = 260 / s.z;
+          const px = s.x * k + cx;
+          const py = s.y * k + cy;
+          const sz = Math.max(1, (1 - s.z / canvas.width) * 3.2);
+          ctx.fillStyle = s.z % 2 > 1 ? "#22d3ee" : "#a855f7";
+          ctx.beginPath();
+          ctx.arc(px, py, sz, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        warpRaf = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function runIntroAnimation() {
+      const screen = document.getElementById("intro-screen");
+      const track = document.getElementById("intro-track");
+      const viewport = document.getElementById("intro-viewport");
+      const status = document.getElementById("intro-status");
+      const telemetry = document.getElementById("intro-telemetry");
+      const reveal = document.getElementById("intro-reveal");
+      const shock = document.getElementById("intro-shockwave");
+
+      introTimers.forEach(clearTimeout);
+      introTimers = [];
+      if (introRaf) cancelAnimationFrame(introRaf);
+      if (warpRaf) cancelAnimationFrame(warpRaf);
+
+      screen.classList.remove("hidden");
+      reveal.classList.remove("visible");
+      shock.classList.remove("boom");
+      viewport.style.opacity = "1";
+      viewport.style.transform = "scale(1)";
+      telemetry.style.opacity = "1";
+      status.className = "intro-status-bar scrolling";
+      status.textContent = "⚠ Doomscroll Velocity: 1,420 px/s";
+
+      runWarpCanvas();
+
+      const cards = [...INTRO_CARDS, ...INTRO_CARDS];
+      track.innerHTML = cards.map((c, idx) => `
+        <div class="intro-card" data-idx="${idx % INTRO_CARDS.length}">
+          <div class="card-tag">${c.doomTag}</div>
+          <div class="card-title">${c.doomTitle}</div>
+          <div class="card-meta">${c.doomMeta}</div>
+        </div>
+      `).join("");
+
+      let offset = 0, speed = 8.4, slowing = false, stopped = false;
+
+      function tick() {
+        if (!stopped) {
+          if (slowing) {
+            speed *= 0.94;
+            status.textContent = `⚡ Braking Scroll: ${Math.round(speed * 170)} px/s`;
+            if (speed < 0.14) {
+              speed = 0;
+              stopped = true;
+              transformCards();
+            }
+          }
+          offset += speed;
+          if (offset > 670) offset -= 670;
+          track.style.transform = `translateY(-${offset}px)`;
+          introRaf = requestAnimationFrame(tick);
+        }
+      }
+      introRaf = requestAnimationFrame(tick);
+
+      introTimers.push(setTimeout(() => {
+        slowing = true;
+        status.className = "intro-status-bar slowing";
+      }, 1350));
+
+      function transformCards() {
+        status.className = "intro-status-bar learning";
+        status.textContent = "✨ Morphing Into Knowledge Cards";
+        track.querySelectorAll(".intro-card").forEach((el, i) => {
+          const d = INTRO_CARDS[Number(el.dataset.idx)];
+          setTimeout(() => {
+            el.classList.add("transformed");
+            el.querySelector(".card-tag").textContent = d.learnTag;
+            el.querySelector(".card-title").textContent = d.learnTitle;
+            el.querySelector(".card-meta").textContent = d.learnMeta;
+          }, (i % 6) * 80);
+        });
+
+        introTimers.push(setTimeout(() => {
+          shock.classList.add("boom");
+          viewport.style.opacity = "0.12";
+          viewport.style.transform = "scale(0.84)";
+          telemetry.style.opacity = "0";
+          reveal.classList.add("visible");
+        }, 1150));
+      }
+    }
+
+    function finishIntro() {
+      introTimers.forEach(clearTimeout);
+      if (introRaf) cancelAnimationFrame(introRaf);
+      if (warpRaf) cancelAnimationFrame(warpRaf);
+      document.getElementById("intro-screen").classList.add("hidden");
+      routeUser();
+    }
+
+    /* ===========================================================
+       6. GOOGLE AUTH + SPECIALIZED PORTALS ROUTING
+       =========================================================== */
+    function routeUser() {
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("setup-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.add("hidden");
+
+      if (!state.auth.loggedIn) {
+        document.getElementById("auth-screen").classList.remove("hidden");
+        updateFirebaseBanner();
+      } else if (!state.profileCompleted) {
+        openProfileSetup();
+      } else {
+        document.getElementById("app-shell").classList.remove("hidden");
+        applyTheme(state.activeTheme);
+        renderAllViews();
+        if (state.auth.portalRole === "mentor") switchView("mentor");
+      }
+    }
+
+    async function handleGoogleLogin() {
+      if (!firebaseReady || !firebaseAuth) {
+        showToast("Firebase not configured yet — use Demo Google Portal Login below or add Firebase keys in index.html.");
+        return;
+      }
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        const res = await firebaseAuth.signInWithPopup(provider);
+        const u = res.user;
+        state.auth = {
+          loggedIn: true,
+          mode: "firebase",
+          portalRole: selectedPortalRole,
+          uid: u.uid,
+          email: u.email || ""
+        };
+        if (u.displayName && !state.profileCompleted) state.profile.name = u.displayName;
+        saveState();
+        showToast(`Signed in with Google (${selectedPortalRole === "mentor" ? "Mentor Portal" : "Student Portal"})!`);
+        routeUser();
+      } catch (err) {
+        showToast("Google Sign-In failed: " + (err.message || "Check Firebase Auth domains."));
+      }
+    }
+
+    function handleDemoLogin() {
+      if (selectedPortalRole === "mentor") {
+        const pin = document.getElementById("mentor-pin-input").value.trim();
+        if (pin !== "2026") {
+          showToast("Invalid Mentor PIN! Demo PIN is 2026.");
+          return;
+        }
+      }
+      const nameVal = document.getElementById("demo-name-input").value.trim() || "Alex Mercer";
+      state.auth = {
+        loggedIn: true,
+        mode: "demo",
+        portalRole: selectedPortalRole,
+        uid: "demo-google-user",
+        email: selectedPortalRole === "mentor" ? "mentor@unscroll.portal" : "student@unscroll.portal"
+      };
+      if (!state.profileCompleted) state.profile.name = nameVal;
+      saveState();
+      showToast(`Entered ${selectedPortalRole === "mentor" ? "Mentor Oversight Portal" : "Student Focus Portal"} ⚡`);
+      routeUser();
+    }
+
+    async function handleLogout() {
+      clearEmergencyHoldTimer();
+      closeMobileSidebar();
+      if (firebaseReady && firebaseAuth && state.auth.mode === "firebase") {
+        try { await firebaseAuth.signOut(); } catch {}
+      }
+      state.auth.loggedIn = false;
+      saveState();
+      showToast("Logged out safely.");
+      routeUser();
+    }
+
+    /* ===========================================================
+       7. LIVE ENDLESS SCROLL SENTINEL OVERLAY (REELS + GLOBAL PAGE)
+       =========================================================== */
+    let sentinelTriggerAppId = "instascroll";
+    let pageScrollAccum = 0;
+    let pageScrollLastY = 0;
+    let pageScrollResetTimer = null;
+
+    function triggerEndlessScrollOverlay(reasonText, telemetryText, appId = "instascroll") {
+      sentinelTriggerAppId = appId;
+      state.stats.sentinelIntercepts += 1;
+      logActivity(`👁️ Scroll Sentinel intercepted endless scroll (${reasonText})`);
+      evaluateBadges();
+      saveState();
+
+      document.getElementById("sim-app-modal").classList.add("hidden");
+      activeSimAppId = null;
+
+      document.getElementById("sentinel-overlay-msg").textContent = reasonText;
+      document.getElementById("sentinel-telemetry-readout").textContent = telemetryText;
+      document.getElementById("scroll-sentinel-overlay").classList.remove("hidden");
+      renderAllViews();
+    }
+
+    function initGlobalPageScrollSentinel() {
+      window.addEventListener("scroll", () => {
+        if (!state.auth.loggedIn || !state.profileCompleted || !state.policy.pageSentinelEnabled) return;
+        if (!document.getElementById("lock-modal").classList.contains("hidden")) return;
+        if (!document.getElementById("scroll-sentinel-overlay").classList.contains("hidden")) return;
+
+        const currY = window.scrollY;
+        const delta = Math.abs(currY - pageScrollLastY);
+        pageScrollLastY = currY;
+        pageScrollAccum += delta;
+
+        clearTimeout(pageScrollResetTimer);
+        pageScrollResetTimer = setTimeout(() => { pageScrollAccum = 0; }, 1600);
+
+        if (pageScrollAccum > 2200) {
+          pageScrollAccum = 0;
+          triggerEndlessScrollOverlay(
+            "Rapid continuous scrolling detected on-screen! UNSCROLL deployed an automatic focus lock to break autopilot.",
+            `PAGE SCROLL BURST: >2,200 px / 1.5s • SENTINEL: LOCKED`,
+            "instascroll"
+          );
+        }
+      }, { passive: true });
+    }
+
+    /* ===========================================================
+       8. UPGRADED AI TUTOR (GEMINI 2.5 FLASH + INSTANT LOCAL ENGINE)
+       =========================================================== */
+    function getSavedGeminiKey() {
+      return localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+    }
+
+    function updateAiEngineBadge() {
+      const pill = document.getElementById("ai-engine-status-pill");
+      const keyInput = document.getElementById("gemini-key-input");
+      const key = getSavedGeminiKey();
+      if (keyInput && !keyInput.value && key) keyInput.value = key;
+      if (!pill) return;
+      if (key && key.startsWith("AIza")) {
+        pill.className = "badge-pill pill-cyan";
+        pill.textContent = "✨ Gemini 2.5 Flash Connected";
+      } else {
+        pill.className = "badge-pill pill-lime";
+        pill.textContent = "⚡ Instant Local AI Engine Active";
+      }
+    }
+
+    function trySolveMathExpression(prompt) {
+      const cleaned = prompt.replace(/calculate|solve|what is|evaluate|=|\?/gi, "").trim();
+      if (/^[\d\s+\-*/().^]+$/.test(cleaned) && /\d/.test(cleaned) && /[+\-*/^]/.test(cleaned)) {
+        try {
+          const jsExpr = cleaned.replace(/\^/g, "**");
+          const result = Function(`"use strict"; return (${jsExpr});`)();
+          if (typeof result === "number" && Number.isFinite(result)) {
+            return `🧮 Instant Math Solver:\n\nExpression: ${cleaned}\nResult: ${Number(result.toFixed(6))}\n\nWant a step-by-step concept check on algebra or calculus next?`;
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    function generateInstantLocalReply(prompt) {
+      const mathHit = trySolveMathExpression(prompt);
+      if (mathHit) return mathHit;
+
+      const p = prompt.toLowerCase();
+      const weak = state.profile.weakSubjects.length ? state.profile.weakSubjects.join(", ") : state.profile.subjects.join(", ");
+
+      if (p.includes("mistake") || p.includes("wrong") || p.includes("last")) {
+        if (!state.lastMistake) {
+          return "Zero mistakes logged so far—clean streak! 🔥 Open any Distracting App to test a Smart Learning Lock, and if you miss one I'll break it down instantly.";
+        }
+        return `🔍 Breakdown of your last ${state.lastMistake.subject} mistake:\n\n❓ Question: ${state.lastMistake.question}\n✅ Answer: ${state.lastMistake.correctAnswer}\n💡 Simple Explanation: ${state.lastMistake.explanation}\n\nQuick hack: Repeat that core rule once without looking—your brain remembers active recall 2× longer than rereading.`;
+      }
+
+      if (p.includes("sprint") || p.includes("study plan") || p.includes("weak")) {
+        return `⚡ 15-Min Gen-Z Study Sprint for ${state.profile.name} (${state.profile.educationLevel}):\n\n• 0–6 min (${weak}): Skim 3 core formulas or definitions only.\n• 6–11 min: Trigger 3 UNSCROLL Learning Locks to force active recall.\n• 11–15 min: Teach the hardest concept back to me in 2 bullet points.\n\nNo passive reading, zero doomscroll friction.`;
+      }
+
+      if (p.includes("quiz") || p.includes("practice")) {
+        const picked = pickAdaptiveQuestion();
+        const q = picked.question;
+        return `⚡ Rapid-Fire ${q.subject} (${q.difficulty.toUpperCase()}):\n\n${q.question}\nA) ${q.options[0]}\nB) ${q.options[1]}\nC) ${q.options[2]}\nD) ${q.options[3]}\n\n💡 Hint: ${q.hint}\n(Answer in your head, then test yourself in the Learning Lock!)`;
+      }
+
+      if (p.includes("big-o") || p.includes("big o") || p.includes("complexity") || p.includes("algorithm")) {
+        return "💻 Big-O Notation (Gen-Z Edition):\n\n• O(1) — Instant DM reply. Same speed whether you have 10 or 10M items (Hash Map / Array index).\n• O(log n) — Binary Search. Cutting a sorted playlist in half every tap.\n• O(n) — Scrolling through every single post one by one.\n• O(n log n) — Merge Sort (elite sorting efficiency).\n• O(n²) — Nested loops comparing everyone to everyone (laggy at scale).";
+      }
+
+      if (p.includes("ohm") || p.includes("resistor") || p.includes("voltage") || p.includes("circuit")) {
+        return "⚡ Ohm's Law & Resistors Made Easy:\n\n• Formula: V = I × R (Voltage = Current × Resistance).\n• Series resistors add up: R_total = R₁ + R₂.\n• Parallel resistors shrink resistance: 1/R_eq = 1/R₁ + 1/R₂ (for two equal resistors R, parallel = R / 2!).\n• Example: Two 6 Ω resistors in parallel = 3 Ω.";
+      }
+
+      if (p.includes("newton") || p.includes("force") || p.includes("physics") || p.includes("kinematics")) {
+        return "🚀 Physics Speedrun:\n\n• F = m × a (Net Force = mass × acceleration).\n• Kinematics: v = u + at | s = ut + ½at² | v² = u² + 2as.\n• Kinetic Energy: KE = ½mv² (tripling speed gives 9× the kinetic energy!).";
+      }
+
+      if (p.includes("chem") || p.includes("ph") || p.includes("mole") || p.includes("bond")) {
+        return "⚗️ Chemistry Instant Cheat Sheet:\n\n• pH Scale: <7 acidic, 7 neutral, >7 basic. Every 1-unit drop = 10× more H⁺.\n• Ionic = transfer e⁻ (Metal + Nonmetal, e.g., NaCl). Covalent = share e⁻ (Nonmetal + Nonmetal).\n• Moles: n = Mass ÷ Molar Mass.";
+      }
+
+      if (p.includes("bio") || p.includes("dna") || p.includes("mitosis") || p.includes("cell")) {
+        return "🧬 Biology Memory Hacks:\n\n• DNA Pairs: A–T ('Apples in Trees') & C–G ('Cars in Garages').\n• Mitosis = 2 identical body cells (PMAT: Prophase, Metaphase=Middle, Anaphase=Apart, Telophase=Two).\n• Meiosis = 4 unique haploid gametes.";
+      }
+
+      return `⚡ Instant Study Take on "${prompt}":\n\n1. Anchor Idea: Define the core concept in one plain sentence.\n2. Formula / Rule: Write down the governing equation or cause-effect link.\n3. Active Check: Apply it to one quick example from ${weak}.\n\nTip: Paste a free Google Gemini API key above anytime for full open-ended Gemini 2.5 Flash tutoring!`;
+    }
+
+    async function callGeminiApi(userPrompt) {
+      const apiKey = getSavedGeminiKey();
+      if (!apiKey) return null;
+
+      const systemContext = `You are UNSCROLL AI Tutor built by Team DEEP THINKERS, a sharp, encouraging, Gen-Z friendly study mentor for ${state.profile.name} (${state.profile.educationLevel}). Enrolled subjects: ${state.profile.subjects.join(", ")}. Weak subjects: ${state.profile.weakSubjects.join(", ") || "None"}. Last mistake: ${state.lastMistake ? `${state.lastMistake.subject} — ${state.lastMistake.question} (Answer: ${state.lastMistake.correctAnswer})` : "None yet"}. Give crisp, instant, high-clarity explanations under 140 words with clear structure.`;
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: `${systemContext}\n\nStudent question: ${userPrompt}` }] }],
+          generationConfig: { temperature: 0.65, maxOutputTokens: 320 }
+        })
+      });
+      if (!res.ok) throw new Error(`Gemini API HTTP ${res.status}`);
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error("Empty Gemini response");
+      return `✨ [Gemini 2.5 Flash]\n${text.trim()}`;
+    }
+
+    function renderTutorChat() {
+      const box = document.getElementById("chat-messages");
+      box.innerHTML = state.chatHistory.map(m => `<div class="chat-bubble ${m.role}">${escapeHtml(m.text)}</div>`).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendTutorMessage(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      state.chatHistory.push({ role: "user", text: clean });
+      renderTutorChat();
+
+      const box = document.getElementById("chat-messages");
+      const typing = document.createElement("div");
+      typing.className = "chat-bubble ai";
+      typing.textContent = getSavedGeminiKey() ? "✨ Gemini 2.5 Flash thinking..." : "⚡ Generating instant answer...";
+      box.appendChild(typing);
+      box.scrollTop = box.scrollHeight;
+
+      let reply = "";
+      if (getSavedGeminiKey()) {
+        try {
+          reply = await callGeminiApi(clean);
+        } catch (err) {
+          reply = `⚠️ Gemini API unreachable (${err.message}). Switched to Instant Local Engine:\n\n` + generateInstantLocalReply(clean);
+        }
+      } else {
+        await new Promise(r => setTimeout(r, 220));
+        reply = generateInstantLocalReply(clean);
+      }
+
+      state.chatHistory.push({ role: "ai", text: reply });
+      if (state.chatHistory.length > 40) state.chatHistory = state.chatHistory.slice(-40);
+      evaluateBadges();
+      saveState();
+      renderTutorChat();
+    }
+
+    /* ===========================================================
+       9. ADAPTIVE QUESTION ENGINE + LEARNING LOCK FLOW
+       =========================================================== */
+    function getPreferredDifficulty() {
+      const sel = document.getElementById("lock-difficulty-select");
+      const mode = sel ? sel.value : "adaptive";
+      if (mode !== "adaptive") return mode;
+      const acc = state.stats.totalAnswered ? state.stats.totalCorrect / state.stats.totalAnswered : 0.5;
+      if (state.stats.currentCombo >= 4 || acc >= 0.8) return "hard";
+      if (state.stats.currentCombo >= 2 || acc >= 0.55) return "medium";
+      return "easy";
+    }
+
+    function pickAdaptiveQuestion() {
+      const enrolled = state.profile.subjects.length ? state.profile.subjects : ALL_SUBJECTS;
+      const weak = state.profile.weakSubjects.filter(s => enrolled.includes(s));
+      const diff = getPreferredDifficulty();
+      let targets = enrolled;
+      let isWeakFocus = false;
+      if (weak.length && Math.random() < 0.65) {
+        targets = weak;
+        isWeakFocus = true;
+      }
+      const recent = new Set(state.recentQuestionIds);
+      let pool = QUESTION_BANK.filter(q => targets.includes(q.subject) && q.difficulty === diff && !recent.has(q.id));
+      if (!pool.length) pool = QUESTION_BANK.filter(q => targets.includes(q.subject) && !recent.has(q.id));
+      if (!pool.length) pool = QUESTION_BANK.filter(q => enrolled.includes(q.subject) && !recent.has(q.id));
+      if (!pool.length) {
+        state.recentQuestionIds = [];
+        pool = QUESTION_BANK.filter(q => targets.includes(q.subject));
+      }
+      const q = pool[Math.floor(Math.random() * pool.length)];
+      return { question: q, isWeakFocus: isWeakFocus || weak.includes(q.subject) };
+    }
+
+    function pickSimilarQuestion(prev) {
+      let cands = QUESTION_BANK.filter(q => q.subject === prev.subject && q.topic === prev.topic && q.id !== prev.id);
+      if (!cands.length) cands = QUESTION_BANK.filter(q => q.subject === prev.subject && q.id !== prev.id);
+      return cands[Math.floor(Math.random() * cands.length)] || prev;
+    }
+
+    function recordRecent(id) {
+      state.recentQuestionIds = state.recentQuestionIds.filter(x => x !== id);
+      state.recentQuestionIds.push(id);
+      if (state.recentQuestionIds.length > 22) state.recentQuestionIds.shift();
+    }
+
+    let activeLock = { app: null, question: null, isWeakFocus: false, isSimilarRetry: false, answered: false };
+    let activeSimAppId = null;
+
+    function launchDistractingApp(appId, forceLock = false) {
+      const app = DISTRACTING_APPS.find(a => a.id === appId);
+      if (!app) return;
+      const expiry = state.unlockedApps[appId];
+      if (!forceLock && expiry && expiry > Date.now()) {
+        openSimulatedAppModal(appId);
+        return;
+      }
+      const picked = pickAdaptiveQuestion();
+      activeLock = { app, question: picked.question, isWeakFocus: picked.isWeakFocus, isSimilarRetry: false, answered: false };
+      renderLearningLockModal();
+      document.getElementById("lock-modal").classList.remove("hidden");
+    }
+
+    function renderLearningLockModal() {
+      const { app, question, isWeakFocus, isSimilarRetry } = activeLock;
+      document.getElementById("lock-app-icon").textContent = app.icon;
+      document.getElementById("lock-app-title").textContent = `Intercepted ${app.name}`;
+      document.getElementById("lock-question-stage").classList.remove("hidden");
+      document.getElementById("lock-success-stage").classList.add("hidden");
+      document.getElementById("lock-wrong-panel").classList.add("hidden");
+      document.getElementById("lock-hint-box").classList.add("hidden");
+
+      const left = Math.max(0, state.policy.dailyEmergencyCap - state.stats.emergencyUsedToday);
+      document.getElementById("lock-emerg-left").textContent = left;
+
+      const diffClass = question.difficulty === "hard" ? "pill-rose" : question.difficulty === "medium" ? "pill-amber" : "pill-emerald";
+      document.getElementById("lock-meta-pills").innerHTML = `
+        <span class="badge-pill pill-purple">📘 ${question.subject}</span>
+        <span class="badge-pill ${diffClass}">${question.difficulty.toUpperCase()}</span>
+        ${isWeakFocus ? `<span class="badge-pill pill-amber">🎯 Weak Priority</span>` : ""}
+        ${isSimilarRetry ? `<span class="badge-pill pill-cyan">🔁 Similar Retry</span>` : ""}
+      `;
+      document.getElementById("lock-question-text").textContent = question.question;
+
+      const letters = ["A", "B", "C", "D"];
+      const list = document.getElementById("lock-options-list");
+      list.innerHTML = question.options.map((o, i) => `
+        <button class="option-btn" data-idx="${i}">
+          <span class="opt-letter">${letters[i]}</span>
+          <span>${escapeHtml(o)}</span>
+        </button>
+      `).join("");
+      list.querySelectorAll(".option-btn").forEach(b => {
+        b.onclick = () => handleLockAnswer(Number(b.dataset.idx));
+      });
+    }
+
+    function handleLockAnswer(idx) {
+      if (activeLock.answered) return;
+      activeLock.answered = true;
+
+      const q = activeLock.question;
+      const correct = idx === q.answerIndex;
+      document.querySelectorAll("#lock-options-list .option-btn").forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.answerIndex) btn.classList.add("correct");
+        else if (i === idx && !correct) btn.classList.add("wrong");
+      });
+
+      checkDailyRollover();
+      const todayKey = new Date().toISOString().slice(0, 10);
+      state.stats.totalAnswered += 1;
+      if (!state.stats.bySubject[q.subject]) state.stats.bySubject[q.subject] = { attempted: 0, correct: 0 };
+      if (!state.stats.byDifficulty[q.difficulty]) state.stats.byDifficulty[q.difficulty] = { attempted: 0, correct: 0 };
+      state.stats.bySubject[q.subject].attempted += 1;
+      state.stats.byDifficulty[q.difficulty].attempted += 1;
+      recordRecent(q.id);
+
+      if (correct) {
+        state.stats.totalCorrect += 1;
+        state.stats.bySubject[q.subject].correct += 1;
+        state.stats.byDifficulty[q.difficulty].correct += 1;
+        if (state.profile.weakSubjects.includes(q.subject)) state.stats.weakCorrect += 1;
+        state.stats.currentCombo += 1;
+        state.stats.bestCombo = Math.max(state.stats.bestCombo, state.stats.currentCombo);
+        state.stats.dailyLocksToday += 1;
+        state.stats.dailyHistory[todayKey] = (state.stats.dailyHistory[todayKey] || 0) + 1;
+
+        const xp = (q.difficulty === "hard" ? 45 : q.difficulty === "medium" ? 30 : 20) + (activeLock.isWeakFocus ? 10 : 0);
+        state.stats.points += xp;
+        state.stats.scrollSavedMin += 8;
+        if (state.stats.dailyLocksToday === 5) {
+          state.stats.points += 100;
+          showToast("🎉 Daily Goal Smashed! +100 Bonus XP!");
+        }
+
+        state.unlockedApps[activeLock.app.id] = Date.now() + 5 * 60 * 1000;
+        addBankEntry(`Beat ${q.subject} Lock`, 3);
+        logActivity(`Cleared ${activeLock.app.name} Lock (${q.subject}) • +${xp} XP`);
+        evaluateBadges();
+        saveState();
+
+        launchConfetti();
+        setTimeout(() => {
+          document.getElementById("lock-question-stage").classList.add("hidden");
+          document.getElementById("lock-success-stage").classList.remove("hidden");
+          document.getElementById("lock-success-msg").textContent = `Clean win! ${q.explanation}`;
+          document.getElementById("lock-reward-pills").innerHTML = `
+            <span class="badge-pill pill-purple">+${xp} XP</span>
+            <span class="badge-pill pill-cyan">+3m Scroll Bank</span>
+            <span class="badge-pill pill-lime">+8m Reclaimed</span>
+          `;
+          renderAllViews();
+        }, 500);
+      } else {
+        state.stats.currentCombo = 0;
+        state.lastMistake = { subject: q.subject, question: q.question, correctAnswer: q.options[q.answerIndex], explanation: q.explanation };
+        logActivity(`Missed ${q.subject} Lock — Reviewing explanation`);
+        saveState();
+
+        const card = document.getElementById("lock-modal-card");
+        card.classList.remove("shake");
+        void card.offsetWidth;
+        card.classList.add("shake");
+
+        document.getElementById("lock-explanation-text").textContent = `Correct answer: "${q.options[q.answerIndex]}". ${q.explanation}`;
+        document.getElementById("lock-wrong-panel").classList.remove("hidden");
+        renderAllViews();
+      }
+    }
+
+    /* ===========================================================
+       10. SIMULATED UNLOCKED REELS FEED + ENDLESS SCROLL DETECTION
+       =========================================================== */
+    function openSimulatedAppModal(appId) {
+      const app = DISTRACTING_APPS.find(a => a.id === appId);
+      if (!app) return;
+      activeSimAppId = appId;
+      document.getElementById("sim-app-name").textContent = `${app.icon} ${app.name}`;
+      const limit = state.policy.reelsBeforeSentinel || 3;
+      document.getElementById("reel-counter-pill").textContent = `Reels: 1 / ${limit} before Lock`;
+
+      const container = document.getElementById("sim-reels-container");
+      container.innerHTML = SIM_REELS_CARDS.map((r, i) => `
+        <div class="reel-slide" style="background:${r.bg};">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge-pill pill-rose">${r.tag}</span>
+            <span class="mono" style="font-size:0.74rem; color:#cbd5e1;">#${i + 1}</span>
+          </div>
+          <div>
+            <h3 style="font-size:1.22rem; margin-bottom:0.4rem;">${r.title}</h3>
+            <p style="font-size:0.84rem; color:#cbd5e1;">${r.sub}</p>
+          </div>
+          <div style="font-size:0.75rem; color:var(--c-cyan);">⬇ Scroll down to test Endless Scroll Sentinel</div>
+        </div>
+      `).join("");
+      container.scrollTop = 0;
+
+      container.onscroll = () => {
+        const idx = Math.floor((container.scrollTop + 120) / 326) + 1;
+        document.getElementById("reel-counter-pill").textContent = `Reels: ${idx} / ${limit} before Lock`;
+        if (idx > limit) {
+          delete state.unlockedApps[appId];
+          saveState();
+          triggerEndlessScrollOverlay(
+            `You scrolled past ${limit} consecutive reels in ${app.name}! UNSCROLL automatically intercepted the feed to stop doomscrolling.`,
+            `APP: ${app.name.toUpperCase()} • REELS SWIPED: ${idx} • AUTO-LOCK ENGAGED`,
+            appId
+          );
+        }
+      };
+
+      updateSimAppCountdown();
+      document.getElementById("sim-app-modal").classList.remove("hidden");
+    }
+
+    function updateSimAppCountdown() {
+      if (!activeSimAppId) return;
+      const exp = state.unlockedApps[activeSimAppId];
+      const rem = exp ? exp - Date.now() : 0;
+      if (rem <= 0) {
+        delete state.unlockedApps[activeSimAppId];
+        saveState();
+        document.getElementById("sim-app-modal").classList.add("hidden");
+        activeSimAppId = null;
+        showToast("🔒 Unlock timer finished — Learning Lock re-engaged!");
+        renderAppsView();
+        return;
+      }
+      const s = Math.ceil(rem / 1000);
+      document.getElementById("sim-app-countdown").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    /* ===========================================================
+       11. STRICT EMERGENCY UNLOCK (DAILY CAP + 60m COOLDOWN + 10s HOLD)
+       =========================================================== */
+    let emergencyHoldTimer = null;
+
+    function clearEmergencyHoldTimer() {
+      if (emergencyHoldTimer) {
+        clearInterval(emergencyHoldTimer);
+        emergencyHoldTimer = null;
+      }
+    }
+
+    function getEmergencyStatus() {
+      checkDailyRollover();
+      const cap = state.policy.dailyEmergencyCap;
+      const used = state.stats.emergencyUsedToday;
+      const cooldownMs = state.policy.emergencyCooldownMin * 60 * 1000;
+      const elapsed = Date.now() - (state.stats.lastEmergencyTs || 0);
+      const cooldownRemMs = state.stats.lastEmergencyTs ? Math.max(0, cooldownMs - elapsed) : 0;
+
+      if (used >= cap) {
+        return { allowed: false, reason: `Daily cap reached (${used}/${cap}). No more emergency opens today—solve a Learning Lock instead!` };
+      }
+      if (cooldownRemMs > 0) {
+        const mins = Math.ceil(cooldownRemMs / 60000);
+        return { allowed: false, reason: `Cooldown active: wait ${mins} min before another emergency unlock.` };
+      }
+      return { allowed: true, reason: "" };
+    }
+
+    function requestStrictEmergencyUnlock() {
+      const check = getEmergencyStatus();
+      if (!check.allowed) {
+        showToast("🚫 " + check.reason);
+        return;
+      }
+      const input = document.getElementById("emergency-reason-input");
+      const reason = input.value.trim();
+      if (reason.length < 6) {
+        showToast("Enter a genuine urgent reason (at least 6 characters).");
+        return;
+      }
+
+      const btn = document.getElementById("trigger-emergency-btn");
+      if (emergencyHoldTimer) return;
+
+      let secLeft = 10;
+      btn.disabled = true;
+      btn.textContent = `Mindful Pause... Wait ${secLeft}s`;
+
+      emergencyHoldTimer = setInterval(() => {
+        secLeft--;
+        if (secLeft > 0) {
+          btn.textContent = `Mindful Pause... Wait ${secLeft}s`;
+        } else {
+          clearEmergencyHoldTimer();
+          btn.disabled = false;
+
+          const until = Date.now() + 5 * 60 * 1000;
+          DISTRACTING_APPS.forEach(a => { state.unlockedApps[a.id] = until; });
+          state.stats.emergencyUsedToday += 1;
+          state.stats.lastEmergencyTs = Date.now();
+          state.emergencyAuditLog.unshift({
+            time: `${new Date().toLocaleDateString()} ${nowTime()}`,
+            reason,
+            quota: `${state.stats.emergencyUsedToday}/${state.policy.dailyEmergencyCap}`
+          });
+          logActivity(`🚨 Emergency Unlock (${state.stats.emergencyUsedToday}/${state.policy.dailyEmergencyCap}): "${reason}"`);
+          input.value = "";
+          saveState();
+          showToast(`🚨 5m Emergency Unlock granted (${state.stats.emergencyUsedToday}/${state.policy.dailyEmergencyCap} used today).`);
+          renderAllViews();
+        }
+      }, 1000);
+    }
+
+    /* ===========================================================
+       12. FOCUS TIMER, CHIPS, BADGES & VIEW RENDERING
+       =========================================================== */
+    let timer = { total: 1500, rem: 1500, running: false, id: null };
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timer.rem / 60)).padStart(2, "0");
+      const s = String(Math.floor(timer.rem % 60)).padStart(2, "0");
+      document.getElementById("timer-readout").textContent = `${m}:${s}`;
+      const prog = timer.total ? 1 - timer.rem / timer.total : 0;
+      document.getElementById("timer-progress-ring").style.strokeDashoffset = String(666 * (1 - prog));
+    }
+
+    function setTimerMinutes(mins) {
+      clearInterval(timer.id);
+      timer.running = false;
+      timer.total = Math.max(5, Math.round(mins * 60));
+      timer.rem = timer.total;
+      document.getElementById("timer-status-text").textContent = "Ready to lock in";
+      updateTimerUI();
+    }
+
+    function startFocusTimer() {
+      if (timer.running) return;
+      if (timer.rem <= 0) timer.rem = timer.total;
+      timer.running = true;
+      document.getElementById("timer-status-text").textContent = "Deep Focus Active ⚡";
+      timer.id = setInterval(() => {
+        timer.rem--;
+        updateTimerUI();
+        if (timer.rem <= 0) {
+          clearInterval(timer.id);
+          timer.running = false;
+          const subj = document.getElementById("focus-subject-select").value || state.profile.subjects[0] || "General";
+          const goal = document.getElementById("focus-goal-input").value.trim() || "Deep work session";
+          const minsDone = Math.max(1, Math.round(timer.total / 60));
+          state.stats.points += 80;
+          state.stats.scrollSavedMin += Math.max(10, minsDone);
+          state.stats.dailyLocksToday += 1;
+          addBankEntry(`${subj} Focus Block`, 10);
+          state.focusHistory.unshift({ time: nowTime(), subject: subj, goal, duration: timer.total < 60 ? `${timer.total}s Demo` : `${minsDone}m` });
+          logActivity(`Completed Focus Block (${subj}) • +80 XP & +10m Bank`);
+          evaluateBadges();
+          saveState();
+          document.getElementById("timer-status-text").textContent = "Completed! 🎉";
+          launchConfetti();
+          showToast("🎉 Focus Complete! +80 XP & +10m Banked!");
+          renderAllViews();
+        }
+      }, 1000);
+    }
+
+    function evaluateBadges() {
+      BADGE_DEFS.forEach(b => {
+        if (!state.earnedBadges.includes(b.id) && b.check(state)) {
+          state.earnedBadges.push(b.id);
+          state.stats.points += 50;
+          showToast(`🏆 Badge Unlocked: ${b.name} (+50 XP)`);
+          logActivity(`Unlocked Badge: ${b.name}`);
+        }
+      });
+    }
+
+    function applyTheme(id) {
+      state.activeTheme = id;
+      if (id === "default") document.body.removeAttribute("data-theme");
+      else document.body.setAttribute("data-theme", id);
+    }
+
+    let tempSubjects = [], tempWeak = [];
+    function renderChips(subId, weakId, curSub, curWeak) {
+      tempSubjects = [...curSub];
+      tempWeak = curWeak.filter(w => tempSubjects.includes(w));
+      const sg = document.getElementById(subId), wg = document.getElementById(weakId);
+      function draw() {
+        sg.innerHTML = ALL_SUBJECTS.map(s => `<div class="select-chip ${tempSubjects.includes(s) ? "active" : ""}" data-s="${s}">${tempSubjects.includes(s) ? "✓ " : ""}${s}</div>`).join("");
+        wg.innerHTML = tempSubjects.map(s => `<div class="select-chip ${tempWeak.includes(s) ? "weak-active" : ""}" data-w="${s}">${tempWeak.includes(s) ? "🎯 " : ""}${s}</div>`).join("");
+        sg.querySelectorAll("[data-s]").forEach(el => {
+          el.onclick = () => {
+            const s = el.dataset.s;
+            if (tempSubjects.includes(s)) {
+              if (tempSubjects.length <= 1) return showToast("Keep at least 1 subject.");
+              tempSubjects = tempSubjects.filter(x => x !== s);
+              tempWeak = tempWeak.filter(x => x !== s);
+            } else tempSubjects.push(s);
+            draw();
+          };
+        });
+        wg.querySelectorAll("[data-w]").forEach(el => {
+          el.onclick = () => {
+            const w = el.dataset.w;
+            tempWeak = tempWeak.includes(w) ? tempWeak.filter(x => x !== w) : [...tempWeak, w];
+            draw();
+          };
+        });
+      }
+      draw();
+    }
+
+    function openProfileSetup() {
+      document.getElementById("setup-screen").classList.remove("hidden");
+      document.getElementById("setup-name").value = state.profile.name;
+      document.getElementById("setup-level").value = state.profile.educationLevel;
+      renderChips("setup-subjects-grid", "setup-weak-grid", state.profile.subjects, state.profile.weakSubjects);
+    }
+
+    function getRank(xp) {
+      if (xp >= 800) return "Quantum Scholar";
+      if (xp >= 450) return "Focus Architect";
+      if (xp >= 200) return "Scroll Slayer";
+      return "Scroll Apprentice";
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("sidebar-backdrop").classList.remove("visible");
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebar-backdrop");
+      const isOpen = sb.classList.toggle("open");
+      bd.classList.toggle("visible", isOpen);
+    }
+
+    function renderAllViews() {
+      checkDailyRollover();
+      document.getElementById("sidebar-avatar").textContent = (state.profile.name[0] || "A").toUpperCase();
+      document.getElementById("sidebar-name").textContent = state.profile.name;
+      document.getElementById("sidebar-level").textContent = `${state.profile.educationLevel} • ${state.auth.mode === "firebase" ? "Google" : "Demo"}`;
+      document.getElementById("portal-badge-sidebar").textContent = state.auth.portalRole === "mentor" ? "🛡️ Mentor Portal" : "🎓 Student Portal";
+      document.getElementById("top-bank-pill").textContent = `⏳ ${state.timeBank.balance}m Bank`;
+      document.getElementById("toggle-sentinel-btn").textContent = `👁️ Page Sentinel: ${state.policy.pageSentinelEnabled ? "ON" : "OFF"}`;
+      document.getElementById("sentinel-dot").style.background = state.policy.pageSentinelEnabled ? "var(--c-lime)" : "var(--c-pink)";
+
+      document.getElementById("dash-greeting").textContent = `Yo, ${state.profile.name.split(" ")[0]} ⚡`;
+      document.getElementById("stat-streak").textContent = `${state.stats.streak} ${state.stats.streak === 1 ? "day" : "days"}`;
+      document.getElementById("stat-points").textContent = `${state.stats.points} XP`;
+      document.getElementById("stat-rank").textContent = `Rank: ${getRank(state.stats.points)}`;
+      const acc = state.stats.totalAnswered ? Math.round((state.stats.totalCorrect / state.stats.totalAnswered) * 100) : 0;
+      document.getElementById("stat-progress").textContent = `${acc}%`;
+      document.getElementById("stat-answered-sub").textContent = `${state.stats.totalCorrect} / ${state.stats.totalAnswered} solved`;
+      document.getElementById("stat-saved").textContent = `${state.stats.scrollSavedMin} min`;
+      const remEmerg = Math.max(0, state.policy.dailyEmergencyCap - state.stats.emergencyUsedToday);
+      document.getElementById("stat-emergency-sub").textContent = `Emergency left today: ${remEmerg}/${state.policy.dailyEmergencyCap}`;
+
+      const goalPct = Math.min(100, Math.round((state.stats.dailyLocksToday / 5) * 100));
+      document.getElementById("daily-goal-badge").textContent = `${Math.min(5, state.stats.dailyLocksToday)} / 5 Locks`;
+      document.getElementById("daily-goal-fill").style.width = `${goalPct}%`;
+      document.getElementById("dash-weak-tags").innerHTML = state.profile.weakSubjects.length
+        ? state.profile.weakSubjects.map(w => `<span class="badge-pill pill-amber">🎯 Priority: ${w}</span>`).join("")
+        : `<span class="badge-pill pill-cyan">All subjects balanced</span>`;
+
+      document.getElementById("dash-quick-apps").innerHTML = DISTRACTING_APPS.slice(0, 3).map(a => {
+        const open = state.unlockedApps[a.id] && state.unlockedApps[a.id] > Date.now();
+        return `
+          <button class="btn btn-outline" style="flex-direction:column; padding:0.8rem 0.45rem;" onclick="launchDistractingApp('${a.id}')">
+            <span style="font-size:1.55rem;">${a.icon}</span>
+            <span style="font-size:0.78rem;">${a.name}</span>
+            <span style="font-size:0.68rem; color:${open ? '#a3e635' : '#fda4af'};">${open ? '🔓 Open' : '🔒 Lock'}</span>
+          </button>`;
+      }).join("");
+
+      document.getElementById("dash-activity-list").innerHTML = state.activityLog.slice(0, 8).map(i => `
+        <div class="ledger-item"><span>${escapeHtml(i.text)}</span><span class="mono" style="font-size:0.74rem; color:var(--text-muted); flex-shrink:0;">${i.time}</span></div>
+      `).join("");
+
+      renderAppsView();
+      renderTutorChat();
+      updateAiEngineBadge();
+      renderBankView();
+      renderAnalyticsView();
+      renderFocusView();
+      renderRewardsView();
+      renderMentorView();
+      renderSettingsEmergencyUI();
+    }
+
+    function renderAppsView() {
+      const now = Date.now();
+      document.getElementById("apps-grid").innerHTML = DISTRACTING_APPS.map(a => {
+        const exp = state.unlockedApps[a.id];
+        const open = exp && exp > now;
+        const mins = open ? Math.ceil((exp - now) / 60000) : 0;
+        return `
+          <div class="glass-card app-card ${open ? "app-unlocked-ring" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div class="app-icon-box" style="background:${a.gradient};">${a.icon}</div>
+              <span class="badge-pill ${open ? "pill-emerald" : "pill-rose"}">${open ? `🔓 Open (${mins}m)` : "🔒 Shield Active"}</span>
+            </div>
+            <div>
+              <h3 style="margin-bottom:0.2rem;">${a.name}</h3>
+              <p style="font-size:0.82rem; color:var(--text-muted);">${a.category} • Live Scroll Sentinel armed</p>
+            </div>
+            <button class="btn ${open ? "btn-acid" : "btn-primary"}" onclick="launchDistractingApp('${a.id}')">
+              ${open ? "Open Simulated Reels →" : "Open App (Triggers Lock)"}
+            </button>
+          </div>`;
+      }).join("");
+    }
+
+    function renderBankView() {
+      document.getElementById("bank-balance").textContent = `${state.timeBank.balance} min`;
+      document.getElementById("bank-earned").textContent = `${state.timeBank.earned} min`;
+      document.getElementById("bank-spent").textContent = `${state.timeBank.spent} min`;
+      document.getElementById("bank-app-select").innerHTML = DISTRACTING_APPS.map(a => `<option value="${a.id}">${a.icon} ${a.name}</option>`).join("");
+      document.getElementById("bank-ledger-list").innerHTML = state.timeBank.ledger.map(i => `
+        <div class="ledger-item">
+          <div><div style="font-weight:500;">${escapeHtml(i.label)}</div><div style="font-size:0.73rem; color:var(--text-muted);">${i.time}</div></div>
+          <span class="mono" style="font-weight:700; flex-shrink:0; color:${i.delta.startsWith("+") ? "#a3e635" : "#fda4af"};">${i.delta}</span>
+        </div>`).join("");
+    }
+
+    function renderAnalyticsView() {
+      const subs = state.profile.subjects.length ? state.profile.subjects : ALL_SUBJECTS;
+      document.getElementById("subject-bars-container").innerHTML = subs.map(s => {
+        const r = state.stats.bySubject[s] || { attempted: 0, correct: 0 };
+        const pct = r.attempted ? Math.round((r.correct / r.attempted) * 100) : 0;
+        const weak = state.profile.weakSubjects.includes(s);
+        return `
+          <div class="bar-row">
+            <div class="bar-head">
+              <span>${s} ${weak ? '<span class="badge-pill pill-amber" style="padding:0.08rem 0.45rem; font-size:0.68rem;">Weak</span>' : ""}</span>
+              <span class="mono" style="color:var(--text-muted);">${r.correct}/${r.attempted} (${pct}%)</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%; ${weak ? 'background:linear-gradient(90deg,#fbbf24,#ec4899);' : ''}"></div></div>
+          </div>`;
+      }).join("");
+
+      const days = [];
+      let maxV = 4;
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        const k = d.toISOString().slice(0, 10);
+        const val = state.stats.dailyHistory[k] || 0;
+        if (val > maxV) maxV = val;
+        days.push({ lbl: d.toLocaleDateString(undefined, { weekday: "short" }), val });
+      }
+      document.getElementById("weekly-chart").innerHTML = days.map(d => `
+        <div class="week-col">
+          <span class="mono" style="font-size:0.74rem; color:var(--c-cyan);">${d.val}</span>
+          <div class="week-bar" style="height:${Math.max(8, Math.round((d.val / maxV) * 115))}px;"></div>
+          <span style="font-size:0.75rem; color:var(--text-muted);">${d.lbl}</span>
+        </div>`).join("");
+
+      document.getElementById("difficulty-breakdown").innerHTML = [
+        { k: "easy", n: "Easy", c: "#10b981" },
+        { k: "medium", n: "Medium", c: "#fbbf24" },
+        { k: "hard", n: "Hard", c: "#f43f5e" }
+      ].map(d => {
+        const r = state.stats.byDifficulty[d.k] || { attempted: 0, correct: 0 };
+        const pct = r.attempted ? Math.round((r.correct / r.attempted) * 100) : 0;
+        return `
+          <div class="glass-card" style="padding:1rem;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;"><strong>${d.n}</strong><span class="mono" style="color:${d.c};">${pct}%</span></div>
+            <div class="progress-track" style="margin-bottom:0.4rem;"><div class="progress-fill" style="width:${pct}%; background:${d.c};"></div></div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">${r.correct} / ${r.attempted} correct</div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderFocusView() {
+      document.getElementById("focus-subject-select").innerHTML = state.profile.subjects.map(s => `<option value="${s}">${s}</option>`).join("");
+      document.getElementById("focus-count").textContent = state.focusHistory.length;
+      document.getElementById("focus-history-list").innerHTML = state.focusHistory.length
+        ? state.focusHistory.map(f => `<div class="ledger-item"><div><strong>${escapeHtml(f.subject)}</strong> • <span style="color:var(--text-muted);">${escapeHtml(f.goal)}</span></div><span class="badge-pill pill-lime mono">${f.duration}</span></div>`).join("")
+        : `<div style="font-size:0.84rem; color:var(--text-muted);">No blocks completed yet. Try the 10s Demo preset!</div>`;
+    }
+
+    function renderRewardsView() {
+      document.getElementById("rewards-xp-pill").textContent = `⚡ ${state.stats.points} XP`;
+      document.getElementById("themes-store-grid").innerHTML = THEME_STORE.map(t => {
+        const owned = state.unlockedThemes.includes(t.id), active = state.activeTheme === t.id;
+        return `
+          <div class="glass-card" style="padding:1rem;">
+            <div style="height:44px; border-radius:11px; background:${t.preview}; margin-bottom:0.7rem;"></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:0.6rem;"><strong>${t.name}</strong><span class="mono" style="font-size:0.78rem; color:var(--text-muted);">${t.cost ? t.cost + " XP" : "Free"}</span></div>
+            <button class="btn ${active ? "btn-acid" : owned ? "btn-outline" : "btn-primary"} btn-sm" style="width:100%;" onclick="selectOrBuyTheme('${t.id}')">
+              ${active ? "✓ Equipped" : owned ? "Equip Skin" : `Unlock (${t.cost} XP)`}
+            </button>
+          </div>`;
+      }).join("");
+
+      document.getElementById("badges-grid").innerHTML = BADGE_DEFS.map(b => {
+        const ok = state.earnedBadges.includes(b.id);
+        return `
+          <div class="glass-card badge-card ${ok ? "" : "locked"}">
+            <div class="badge-icon">${b.icon}</div>
+            <h4 style="margin-bottom:0.25rem;">${b.name}</h4>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.6rem;">${b.desc}</p>
+            <span class="badge-pill ${ok ? "pill-lime" : ""}">${ok ? "✓ Unlocked" : "Locked"}</span>
+          </div>`;
+      }).join("");
+    }
+
+    function renderMentorView() {
+      document.getElementById("mentor-role-pill").textContent = state.auth.portalRole === "mentor" ? "🛡️ Authenticated Mentor Session" : "🎓 Student Read/Policy View";
+      document.getElementById("mentor-emerg-today").textContent = `${state.stats.emergencyUsedToday} / ${state.policy.dailyEmergencyCap}`;
+      document.getElementById("mentor-intercepts").textContent = state.stats.sentinelIntercepts;
+      document.getElementById("mentor-weak-solved").textContent = `${state.stats.weakCorrect} solved`;
+      document.getElementById("mentor-cap-select").value = String(state.policy.dailyEmergencyCap);
+      document.getElementById("mentor-reel-limit-select").value = String(state.policy.reelsBeforeSentinel);
+
+      const logEl = document.getElementById("mentor-emergency-log");
+      logEl.innerHTML = state.emergencyAuditLog.length
+        ? state.emergencyAuditLog.map(e => `
+            <div class="ledger-item">
+              <div><strong>"${escapeHtml(e.reason)}"</strong><div style="font-size:0.73rem; color:var(--text-muted);">${e.time}</div></div>
+              <span class="badge-pill pill-rose mono">${e.quota}</span>
+            </div>`).join("")
+        : `<div style="font-size:0.84rem; color:var(--text-muted);">Clean record! Zero emergency unlocks used.</div>`;
+    }
+
+    function renderSettingsEmergencyUI() {
+      document.getElementById("emergency-quota-pill").textContent = `${state.stats.emergencyUsedToday} / ${state.policy.dailyEmergencyCap} Today`;
+      const status = getEmergencyStatus();
+      const banner = document.getElementById("emergency-cooldown-banner");
+      const btn = document.getElementById("trigger-emergency-btn");
+      if (!status.allowed) {
+        banner.textContent = "🚫 " + status.reason;
+        banner.classList.remove("hidden");
+        btn.disabled = true;
+        btn.textContent = "Emergency Unlock Locked (Anti-Abuse Cap)";
+      } else {
+        banner.classList.add("hidden");
+        if (!emergencyHoldTimer) {
+          btn.disabled = false;
+          btn.textContent = "Request 5m Emergency Unlock (10s Mindful Hold)";
+        }
+      }
+    }
+
+    function renderSettingsProfile() {
+      document.getElementById("settings-name").value = state.profile.name;
+      document.getElementById("settings-level").value = state.profile.educationLevel;
+      renderChips("settings-subjects-grid", "settings-weak-grid", state.profile.subjects, state.profile.weakSubjects);
+      renderSettingsEmergencyUI();
+    }
+
+    window.selectOrBuyTheme = id => {
+      const t = THEME_STORE.find(x => x.id === id);
+      if (!t) return;
+      if (state.unlockedThemes.includes(id)) {
+        applyTheme(id); saveState(); renderRewardsView();
+        return showToast(`Equipped ${t.name}!`);
+      }
+      if (state.stats.points < t.cost) return showToast(`Need ${t.cost - state.stats.points} more XP!`);
+      state.stats.points -= t.cost;
+      state.unlockedThemes.push(id);
+      applyTheme(id);
+      logActivity(`Unlocked ${t.name} skin (-${t.cost} XP)`);
+      saveState(); launchConfetti(); renderAllViews();
+      showToast(`🎨 Unlocked ${t.name}!`);
+    };
+
+    window.launchDistractingApp = launchDistractingApp;
+
+    function switchView(name) {
+      document.querySelectorAll(".view-section").forEach(v => v.classList.add("hidden"));
+      const t = document.getElementById(`view-${name}`);
+      if (t) t.classList.remove("hidden");
+      document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+      closeMobileSidebar();
+      if (name === "settings") renderSettingsProfile();
+      if (name === "analytics") renderAnalyticsView();
+      if (name === "mentor") renderMentorView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    /* ===========================================================
+       13. EVENT LISTENERS & BOOTSTRAP
+       =========================================================== */
+    function bindEvents() {
+      window.addEventListener("resize", resizeWarpCanvas);
+
+      // Intro
+      document.getElementById("skip-intro-btn").onclick = finishIntro;
+      document.getElementById("take-back-time-btn").onclick = finishIntro;
+
+      // Specialized Portal Switcher on Auth Screen
+      document.querySelectorAll("#portal-switcher .portal-tab").forEach(tab => {
+        tab.onclick = () => {
+          selectedPortalRole = tab.dataset.portal;
+          document.querySelectorAll("#portal-switcher .portal-tab").forEach(t => t.classList.toggle("active", t === tab));
+          const desc = document.getElementById("portal-desc-box");
+          const pinBox = document.getElementById("mentor-pin-wrapper");
+          if (selectedPortalRole === "mentor") {
+            desc.className = "badge-pill pill-amber";
+            desc.textContent = "Mentor / Guardian Portal: Audit emergency unlocks, enforce strict reel limits & monitor weak-subject progress.";
+            pinBox.classList.remove("hidden");
+          } else {
+            desc.className = "badge-pill pill-purple";
+            desc.textContent = "Student Portal: Adaptive Learning Locks, Live Scroll Sentinel, AI Tutor & Focus Bank.";
+            pinBox.classList.add("hidden");
+          }
+        };
+      });
+
+      document.getElementById("google-login-btn").onclick = handleGoogleLogin;
+      document.getElementById("demo-login-btn").onclick = handleDemoLogin;
+      document.getElementById("logout-btn").onclick = handleLogout;
+      document.getElementById("mobile-logout-btn").onclick = handleLogout;
+
+      // Profile Setup & Settings Forms
+      document.getElementById("profile-setup-form").onsubmit = e => {
+        e.preventDefault();
+        state.profile.name = document.getElementById("setup-name").value.trim() || "Student";
+        state.profile.educationLevel = document.getElementById("setup-level").value;
+        state.profile.subjects = tempSubjects.length ? [...tempSubjects] : ["Mathematics", "Physics"];
+        state.profile.weakSubjects = [...tempWeak];
+        state.profileCompleted = true;
+        logActivity(`Configured ${state.profile.subjects.length} subjects (${state.profile.weakSubjects.length} weak priority)`);
+        saveState();
+        routeUser();
+        showToast("⚡ UNSCROLL 2.0 Activated!");
+      };
+
+      document.getElementById("settings-profile-form").onsubmit = e => {
+        e.preventDefault();
+        state.profile.name = document.getElementById("settings-name").value.trim() || state.profile.name;
+        state.profile.educationLevel = document.getElementById("settings-level").value;
+        state.profile.subjects = tempSubjects.length ? [...tempSubjects] : state.profile.subjects;
+        state.profile.weakSubjects = [...tempWeak];
+        logActivity("Updated study profile & weak subjects");
+        saveState();
+        renderAllViews();
+        showToast("✓ Profile saved!");
+      };
+
+      // Navigation & Mobile Drawer
+      document.querySelectorAll("[data-view]").forEach(b => { b.onclick = () => switchView(b.dataset.view); });
+      document.querySelectorAll("[data-jump]").forEach(b => { b.onclick = () => switchView(b.dataset.jump); });
+      document.getElementById("mobile-menu-btn").onclick = toggleMobileSidebar;
+      document.getElementById("sidebar-backdrop").onclick = closeMobileSidebar;
+
+      // Sentinel HUD Controls
+      document.getElementById("toggle-sentinel-btn").onclick = () => {
+        state.policy.pageSentinelEnabled = !state.policy.pageSentinelEnabled;
+        saveState();
+        renderAllViews();
+        showToast(`Page Scroll Sentinel ${state.policy.pageSentinelEnabled ? "ENABLED" : "PAUSED"}`);
+      };
+      document.getElementById("test-sentinel-overlay-btn").onclick = () => {
+        triggerEndlessScrollOverlay(
+          "Manual Sentinel Test: This full-screen overlay automatically slams down whenever you scroll endlessly through Reels or rapid-scroll pages.",
+          "TEST TRIGGER • DOPAMINE INTERCEPT: ACTIVE",
+          "instascroll"
+        );
+      };
+      document.getElementById("sentinel-to-lock-btn").onclick = () => {
+        document.getElementById("scroll-sentinel-overlay").classList.add("hidden");
+        launchDistractingApp(sentinelTriggerAppId, true);
+      };
+      document.getElementById("sentinel-exit-feed-btn").onclick = () => {
+        document.getElementById("scroll-sentinel-overlay").classList.add("hidden");
+        addBankEntry("Beat Scroll Sentinel Intercept", 5);
+        state.stats.points += 20;
+        state.stats.scrollSavedMin += 6;
+        logActivity("Closed feed after Sentinel warning • +5m Bank & +20 XP");
+        saveState();
+        renderAllViews();
+        showToast("🛡️ Smart move! +5m Banked & +20 XP!");
+      };
+
+      // Lock Modal
+      document.getElementById("close-lock-modal-btn").onclick = () => document.getElementById("lock-modal").classList.add("hidden");
+      document.getElementById("show-hint-btn").onclick = () => {
+        const hb = document.getElementById("lock-hint-box");
+        hb.textContent = "💡 Hint: " + activeLock.question.hint;
+        hb.classList.remove("hidden");
+      };
+      document.getElementById("load-similar-btn").onclick = () => {
+        activeLock.question = pickSimilarQuestion(activeLock.question);
+        activeLock.isSimilarRetry = true;
+        activeLock.answered = false;
+        renderLearningLockModal();
+      };
+      document.getElementById("ask-tutor-mistake-btn").onclick = () => {
+        document.getElementById("lock-modal").classList.add("hidden");
+        switchView("tutor");
+        sendTutorMessage("Explain my last mistake simply");
+      };
+      document.getElementById("lock-emergency-btn").onclick = () => {
+        document.getElementById("lock-modal").classList.add("hidden");
+        switchView("settings");
+        document.getElementById("emergency-reason-input").focus();
+      };
+      document.getElementById("open-unlocked-app-btn").onclick = () => {
+        document.getElementById("lock-modal").classList.add("hidden");
+        openSimulatedAppModal(activeLock.app.id);
+      };
+      document.getElementById("skip-app-bank-btn").onclick = () => {
+        delete state.unlockedApps[activeLock.app.id];
+        addBankEntry(`Skipped ${activeLock.app.name}`, 5);
+        state.stats.points += 15;
+        state.stats.scrollSavedMin += 5;
+        logActivity(`Resisted ${activeLock.app.name} and banked +5m (+15 XP)`);
+        evaluateBadges();
+        saveState();
+        document.getElementById("lock-modal").classList.add("hidden");
+        showToast("⚡ Big W! +5m Banked & +15 XP!");
+        renderAllViews();
+      };
+
+      // Simulated Reels Modal
+      document.getElementById("close-sim-app-btn").onclick = () => {
+        document.getElementById("sim-app-modal").classList.add("hidden");
+        activeSimAppId = null;
+      };
+      document.getElementById("lock-early-btn").onclick = () => {
+        if (activeSimAppId && state.unlockedApps[activeSimAppId]) {
+          const remMin = Math.max(1, Math.floor((state.unlockedApps[activeSimAppId] - Date.now()) / 60000));
+          delete state.unlockedApps[activeSimAppId];
+          addBankEntry("Locked Reels Early", remMin);
+          state.stats.scrollSavedMin += remMin;
+          logActivity(`Re-locked feed early • +${remMin}m banked`);
+          saveState();
+          showToast(`🔒 Locked early! +${remMin}m banked.`);
+        }
+        document.getElementById("sim-app-modal").classList.add("hidden");
+        activeSimAppId = null;
+        renderAllViews();
+      };
+
+      // AI Tutor + Gemini API Key Connect
+      document.getElementById("save-gemini-key-btn").onclick = () => {
+        const val = document.getElementById("gemini-key-input").value.trim();
+        if (!val) {
+          localStorage.removeItem(GEMINI_KEY_STORAGE);
+          updateAiEngineBadge();
+          showToast("Cleared API key — Using Instant Local AI Engine.");
+          return;
+        }
+        localStorage.setItem(GEMINI_KEY_STORAGE, val);
+        updateAiEngineBadge();
+        showToast("✨ Gemini 2.5 Flash connected! Ask any question for live AI answers.");
+      };
+      document.getElementById("chat-form").onsubmit = e => {
+        e.preventDefault();
+        const inp = document.getElementById("chat-input");
+        sendTutorMessage(inp.value);
+        inp.value = "";
+      };
+      document.querySelectorAll("#tutor-quick-prompts [data-prompt]").forEach(b => {
+        b.onclick = () => sendTutorMessage(b.dataset.prompt);
+      });
+      document.getElementById("clear-chat-btn").onclick = () => {
+        state.chatHistory = [{ role: "ai", text: "Chat cleared! Drop your next question ⚡" }];
+        saveState();
+        renderTutorChat();
+      };
+
+      // Scroll Bank
+      function withdraw(mins) {
+        if (state.timeBank.balance < mins) return showToast(`Need ${mins}m — you have ${state.timeBank.balance}m.`);
+        const appId = document.getElementById("bank-app-select").value;
+        const app = DISTRACTING_APPS.find(a => a.id === appId);
+        addBankEntry(`Unlocked ${app.name} (${mins}m)`, -mins);
+        state.unlockedApps[appId] = Date.now() + mins * 60 * 1000;
+        logActivity(`Spent ${mins}m from Scroll Bank on ${app.name}`);
+        saveState();
+        renderAllViews();
+        openSimulatedAppModal(appId);
+      }
+      document.getElementById("withdraw-5-btn").onclick = () => withdraw(5);
+      document.getElementById("withdraw-10-btn").onclick = () => withdraw(10);
+      document.getElementById("convert-xp-btn").onclick = () => {
+        if (state.timeBank.balance < 5) return showToast("Need at least 5 banked minutes.");
+        addBankEntry("Flipped 5m → +75 XP", -5);
+        state.stats.points += 75;
+        state.stats.scrollSavedMin += 5;
+        logActivity("Converted 5m Scroll Bank into +75 XP");
+        saveState(); launchConfetti(); renderAllViews();
+        showToast("⚡ Flipped 5m into +75 XP!");
+      };
+
+      // Focus Timer
+      document.querySelectorAll(".timer-preset").forEach(b => { b.onclick = () => setTimerMinutes(Number(b.dataset.mins)); });
+      document.getElementById("timer-start-btn").onclick = startFocusTimer;
+      document.getElementById("timer-pause-btn").onclick = () => { clearInterval(timer.id); timer.running = false; document.getElementById("timer-status-text").textContent = "Paused"; };
+      document.getElementById("timer-reset-btn").onclick = () => setTimerMinutes(timer.total / 60);
+
+      // Mentor Oversight Policy
+      document.getElementById("save-mentor-policy-btn").onclick = () => {
+        state.policy.dailyEmergencyCap = Number(document.getElementById("mentor-cap-select").value);
+        state.policy.reelsBeforeSentinel = Number(document.getElementById("mentor-reel-limit-select").value);
+        logActivity(`Updated Oversight Policy: Max ${state.policy.dailyEmergencyCap} emergency/day, ${state.policy.reelsBeforeSentinel} reels cap`);
+        saveState();
+        renderAllViews();
+        showToast("🛡️ Oversight Policy updated!");
+      };
+
+      // Emergency & Settings
+      document.getElementById("open-emergency-from-apps").onclick = () => { switchView("settings"); document.getElementById("emergency-reason-input").focus(); };
+      document.getElementById("trigger-emergency-btn").onclick = requestStrictEmergencyUnlock;
+      document.getElementById("replay-intro-btn").onclick = runIntroAnimation;
+      document.getElementById("export-data-btn").onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = "unscroll-v2-backup.json"; a.click();
+        URL.revokeObjectURL(url);
+        showToast("💾 Backup exported!");
+      };
+      document.getElementById("reset-demo-btn").onclick = () => {
+        if (!confirm("Reset all UNSCROLL 2.0 data?")) return;
+        clearEmergencyHoldTimer();
+        localStorage.removeItem(STORAGE_KEY);
+        state = createDefaultState();
+        saveState();
+        showToast("Data wiped cleanly.");
+        runIntroAnimation();
+      };
+
+      setInterval(() => {
+        if (activeSimAppId) updateSimAppCountdown();
+        renderSettingsEmergencyUI();
+      }, 1000);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initFirebase();
+      initTouchAnimations();
+      initGlobalPageScrollSentinel();
+      checkDailyRollover();
+      bindEvents();
+      updateTimerUI();
+
+      if (!state.auth.loggedIn) runIntroAnimation();
+      else {
+        document.getElementById("intro-screen").classList.add("hidden");
+        routeUser();
+      }
+    });
+  </script>
+</body>
+</html>
